@@ -13,7 +13,7 @@ export const APP_METADATA = {
   tagline: 'Motion Graphics & Keyframe Animation Studio',
   category: 'VIDEO_MOTION',
   version: '1.0.0',
-  status: 'production',
+  status: 'preview',
   inspiredBy: 'Adobe After Effects / Lottie',
   supportedExtensions: [".motion",".aep",".lottie.json"],
   privacyInvariant: '100% In-Device RAM Privacy (Zero-Cloud Upload)'
@@ -27,17 +27,21 @@ export function createStudioShell(target?: HTMLElement | string): StudioShell {
   const shell = new StudioShell({
     appId: 'memotion',
     appName: 'meMotion',
-    appTag: 'After Effects',
+    appTag: 'Preview',
+    showUpdateBtn: false,
+    autoSteamStartup: false,
     version: '1.0.0',
     documentTitle: 'meMotion Studio — Motion Graphics & Keyframe Animation Studio',
     theme: 'navy-black',
     menu: [
     {
         "id": "file",
+        "disabled": true,
         "label": "File",
         "items": [
             {
                 "id": "export-lottie",
+                "disabled": true,
                 "label": "Export Lottie JSON"
             }
         ]
@@ -49,14 +53,17 @@ export function createStudioShell(target?: HTMLElement | string): StudioShell {
         "tools": [
             {
                 "id": "keyframe",
+                "disabled": true,
                 "label": "Add Keyframe"
             },
             {
                 "id": "ease",
+                "disabled": true,
                 "label": "Ease In/Out"
             },
             {
                 "id": "render",
+                "disabled": true,
                 "label": "Render"
             }
         ]
@@ -71,7 +78,7 @@ export function createStudioShell(target?: HTMLElement | string): StudioShell {
         content: "<div style=\"padding: 10px; font-size: 11px; color: #f1f5f9;\">Layer 1: Motion_Path_Glyph</div>"
       },
       center: {
-        content: "<div style=\"display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; background: #08090f; color: #f1f5f9;\">Keyframe Motion Viewport (60 fps)</div>"
+        content: "<div style=\"display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; background: #08090f; color: #f1f5f9;\">Preview • Keyframe Motion Viewport (60 fps) sample</div>"
       },
       right: {
         title: 'Graph Editor',
@@ -89,16 +96,6 @@ export function createStudioShell(target?: HTMLElement | string): StudioShell {
         "content": "meMotion Studio Ready · 60fps"
     }
 ]
-    },
-    update: {
-      currentVersion: '1.0.0',
-      latestVersion: '1.0.0',
-      releaseDate: '2026-11-23',
-      changelog: [
-        'Initialized with centralized @mecraft/studio-shell standard',
-        '3-Pane professional desktop cockpit layout',
-        '100% In-Device RAM Privacy verification'
-      ]
     }
   });
 
