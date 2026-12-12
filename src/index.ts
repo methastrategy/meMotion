@@ -1,7 +1,7 @@
 /**
  * @file meMotion (memotion)
  * meMotion Studio — Motion Graphics & Keyframe Animation Studio
- * Part of meCraft Creative & Document Suite
+ * Part of meApp Creative & Document Suite
  */
 
 import { StudioShell } from '@mecraft/studio-shell';
