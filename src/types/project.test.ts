@@ -8,7 +8,7 @@ import {
   validateProjectJson,
 } from './project.js';
 
-describe('GenFlow project schema & timeline helpers', () => {
+describe('meGen project schema & timeline helpers', () => {
   it('validates the built-in Bangkok Night Condo demo project', () => {
     const res = validateProjectJson(DEFAULT_DEMO_PROJECT);
     expect(res.ok).toBe(true);

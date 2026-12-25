@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-  "productName": "meMotion Studio",
-  "version": "1.0.0",
+  "productName": "meAnima Studio",
+  "version": "2.0.0",
   "identifier": "com.mecraft.memotion",
   "build": {
     "frontendDist": "../dist",
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "meMotion Studio — Motion Graphics & Keyframe Animation Studio",
+        "title": "meAnima Studio — 3D Actor & Cutscene Studio",
         "width": 1280,
         "height": 800,
         "minWidth": 800,
@@ -25,7 +25,7 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' data: blob: https://api.github.com https://raw.githubusercontent.com;"
+      "csp": "default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' data: blob: http://127.0.0.1:4173 http://localhost:4173 https://api.github.com https://raw.githubusercontent.com;"
     }
   },
   "bundle": {
@@ -40,7 +40,7 @@
     "windows": {
       "nsis": {
         "installerIcon": "icons/icon.ico",
-        "startMenuFolder": "meMotion Studio",
+        "startMenuFolder": "meAnima Studio",
         "installMode": "both"
       }
     }

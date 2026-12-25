@@ -1,6 +1,6 @@
 /**
  * @file meMotion (memotion)
- * meMotion Studio — GenFlow 3D Cel-Shaded Actor & Audio-First Cutscene Studio
+ * meAnima Studio — meGen 3D Cel-Shaded Actor & Audio-First Cutscene Studio
  * Part of meApps Creative & Document Suite
  */
 
@@ -10,15 +10,15 @@ import { StudioController } from './ui/studio-controller.js';
 
 export const APP_METADATA = {
   id: 'memotion',
-  name: 'meMotion',
-  title: 'meMotion Studio — GenFlow 3D Actor & Cutscene Studio',
+  name: 'meAnima',
+  title: 'meAnima Studio — meGen 3D Actor & Cutscene Studio',
   tagline: 'Dual-Mode 3D Cel-Shaded Actor, Thai Voiceover & Cutscene Studio',
   category: 'VIDEO_MOTION',
   version: '2.0.0',
   status: 'production',
-  inspiredBy: 'GenFlow 3D / After Effects / Lottie',
+  inspiredBy: 'meGen 3D / After Effects / Lottie',
   supportedExtensions: ['.project.json', '.motion', '.lottie.json'],
-  privacyInvariant: '100% In-Device Local Privacy (Optional 127.0.0.1 GenFlow Bridge)',
+  privacyInvariant: '100% In-Device Local Privacy (Optional 127.0.0.1 meGen Bridge)',
 } as const;
 
 export function getAppInfo() {
@@ -31,10 +31,10 @@ export function createStudioShell(target?: HTMLElement | string): StudioShell {
 
   const shell = new StudioShell({
     appId: 'memotion',
-    appName: 'meMotion',
-    appTag: 'GenFlow 3D',
+    appName: 'meAnima',
+    appTag: 'meGen 3D',
     version: '2.0.0',
-    documentTitle: 'meMotion Studio — GenFlow 3D Actor & Cutscene Studio',
+    documentTitle: 'meAnima Studio — meGen 3D Actor & Cutscene Studio',
     theme: 'navy-black',
     menu: [
       {
@@ -48,7 +48,7 @@ export function createStudioShell(target?: HTMLElement | string): StudioShell {
       },
       {
         id: 'ai',
-        label: 'GenFlow',
+        label: 'meGen',
         items: [
           { id: 'prompt-builder', label: '3-Step Prompt Builder', action: act('prompt-builder') },
           { id: 'mode-actor', label: 'Actor Lab Mode', action: act('mode-actor') },
@@ -67,7 +67,7 @@ export function createStudioShell(target?: HTMLElement | string): StudioShell {
         ],
       },
       {
-        id: 'genflow',
+        id: 'megen',
         tools: [
           { id: 'prompt-builder', label: 'Prompt Builder', action: act('prompt-builder') },
           { id: 'import-project', label: 'Import JSON', action: act('import-project') },
@@ -100,7 +100,7 @@ export function createStudioShell(target?: HTMLElement | string): StudioShell {
       items: [
         {
           id: 'status-msg',
-          content: 'meMotion · Standalone Browser Mode (Local Privacy)',
+          content: 'meAnima · Standalone Browser Mode (Local Privacy)',
         },
       ],
     },
@@ -111,7 +111,7 @@ export function createStudioShell(target?: HTMLElement | string): StudioShell {
       releaseDate: '2026-12-25',
       changelog: [
         'Replaced preview placeholder with Three.js R15 Cel-Shaded Actor & Cutscene Studio',
-        'Added Dual-Mode GenFlow Bridge (127.0.0.1:4173) with SSE hot-reload & camera lock protection',
+        'Added Dual-Mode meGen Bridge (127.0.0.1:4173) with SSE hot-reload & camera lock protection',
         'Added 9:16 TikTok Safe-Zone overlay, Thai subtitle editor, and 3-Step Prompt Builder',
       ],
     },

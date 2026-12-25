@@ -1,5 +1,5 @@
 /**
- * Dual-mode connector for the optional GenFlow Loopback Bridge (`127.0.0.1:4173`).
+ * Dual-mode connector for the optional meGen Loopback Bridge (`127.0.0.1:4173`).
  * Falls back cleanly to Standalone Browser Mode when running on `meapps.vercel.app`
  * or when the Python bridge is not running.
  */
@@ -7,7 +7,7 @@
 import type {
   BridgeHealth,
   EnvelopeData,
-  GenFlowProject,
+  meGenProject,
   RenderJobState,
   TtsProvider,
 } from '../types/project.js';
@@ -106,14 +106,14 @@ export class LocalBridgeClient {
     this.health = null;
   }
 
-  public async fetchProject(): Promise<GenFlowProject> {
+  public async fetchProject(): Promise<meGenProject> {
     const res = await fetch(`${this.baseUrl}/api/project`);
     if (!res.ok) throw new Error(`Failed to fetch project (HTTP ${res.status})`);
-    const body = (await res.json()) as { ok: boolean; project: GenFlowProject };
+    const body = (await res.json()) as { ok: boolean; project: meGenProject };
     return body.project;
   }
 
-  public async saveProject(project: GenFlowProject): Promise<GenFlowProject> {
+  public async saveProject(project: meGenProject): Promise<meGenProject> {
     const res = await fetch(`${this.baseUrl}/api/project`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
@@ -123,7 +123,7 @@ export class LocalBridgeClient {
       const err = await res.text();
       throw new Error(`Save failed: ${err}`);
     }
-    const body = (await res.json()) as { ok: boolean; project: GenFlowProject };
+    const body = (await res.json()) as { ok: boolean; project: meGenProject };
     return body.project;
   }
 

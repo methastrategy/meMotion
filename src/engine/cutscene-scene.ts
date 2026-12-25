@@ -14,7 +14,7 @@ import {
   type ActorPose,
   type CameraConfig,
   type EnvelopeData,
-  type GenFlowProject,
+  type meGenProject,
   type ShotConfig,
 } from '../types/project.js';
 import { buildR15Actor, type R15ActorRig } from './r15-actor.js';
@@ -35,7 +35,7 @@ export interface SceneEngineCallbacks {
 
 export class SceneEngine {
   private container: HTMLElement;
-  private project: GenFlowProject;
+  private project: meGenProject;
   private mode: StudioMode = 'actor-lab';
   private playing = false;
   private freeOrbit = true;
@@ -63,7 +63,7 @@ export class SceneEngine {
   private callbacks: SceneEngineCallbacks;
   private disposed = false;
 
-  constructor(container: HTMLElement, project: GenFlowProject, callbacks: SceneEngineCallbacks = {}) {
+  constructor(container: HTMLElement, project: meGenProject, callbacks: SceneEngineCallbacks = {}) {
     this.container = container;
     this.project = structuredClone(project);
     this.callbacks = callbacks;
@@ -304,7 +304,7 @@ export class SceneEngine {
     this.envelopes.set(shotId, env);
   }
 
-  public updateProject(project: GenFlowProject): void {
+  public updateProject(project: meGenProject): void {
     this.project = structuredClone(project);
     if (this.actor) this.actor.updateConfig(this.project.actor);
     if (this.keyLight) this.keyLight.color.set(this.project.environment.keyLightColor || '#ff7b54');

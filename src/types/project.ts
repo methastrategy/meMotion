@@ -1,5 +1,5 @@
 /**
- * Shared SSOT contract (`project.json` v1) between GenFlow scripts and meMotion Studio UI.
+ * Shared SSOT contract (`project.json` v1) between meGen scripts and meAnima Studio UI.
  */
 
 export type AspectRatio = '9:16' | '16:9';
@@ -56,7 +56,7 @@ export interface ActorConfig {
   propScreenText: string[];
 }
 
-export interface GenFlowProject {
+export interface meGenProject {
   schemaVersion: '1.0';
   projectId: string;
   title: string;
@@ -106,7 +106,7 @@ export interface TimelineSegment {
   durationSec: number;
 }
 
-export const DEFAULT_DEMO_PROJECT: GenFlowProject = {
+export const DEFAULT_DEMO_PROJECT: meGenProject = {
   schemaVersion: '1.0',
   projectId: 'bangkok-condo-alert',
   title: 'แจ้งเตือนฉุกเฉิน ชั้น 18',
@@ -191,7 +191,7 @@ export const DEFAULT_DEMO_PROJECT: GenFlowProject = {
   ],
 };
 
-export function validateProjectJson(raw: unknown): { ok: true; project: GenFlowProject } | { ok: false; error: string } {
+export function validateProjectJson(raw: unknown): { ok: true; project: meGenProject } | { ok: false; error: string } {
   if (!raw || typeof raw !== 'object') {
     return { ok: false, error: 'Project must be a JSON object.' };
   }
@@ -217,10 +217,10 @@ export function validateProjectJson(raw: unknown): { ok: true; project: GenFlowP
   const fps = Math.max(12, Math.min(60, Number(obj.fps) || 24));
   const actorObj = (obj.actor && typeof obj.actor === 'object' ? obj.actor : {}) as Partial<ActorConfig>;
   const envObj = (obj.environment && typeof obj.environment === 'object' ? obj.environment : {}) as Partial<EnvironmentConfig>;
-  const project: GenFlowProject = {
+  const project: meGenProject = {
     schemaVersion: '1.0',
     projectId: typeof obj.projectId === 'string' && obj.projectId.trim() ? obj.projectId.trim() : 'custom-project',
-    title: typeof obj.title === 'string' && obj.title.trim() ? obj.title.trim() : 'Untitled GenFlow Cutscene',
+    title: typeof obj.title === 'string' && obj.title.trim() ? obj.title.trim() : 'Untitled meGen Cutscene',
     aspectRatio: aspect,
     fps,
     environment: {
@@ -297,13 +297,13 @@ export function getActiveSegmentAt(segments: TimelineSegment[], tSec: number): {
   return { segment: last, localT: last.durationSec };
 }
 
-export function buildThreeStepPrompts(project: GenFlowProject): { step1: string; step2: string; step3: string } {
+export function buildThreeStepPrompts(project: meGenProject): { step1: string; step2: string; step3: string } {
   const screenSummary = project.actor.propScreenText.slice(0, 3).join(' / ');
   const shotList = project.shots
     .map((s, i) => `  ${i + 1}. ${s.label} (${s.durationSec.toFixed(1)}s, ${s.pose}, ${s.expression}): "${s.subtitleTh}"`)
     .join('\n');
   return {
-    step1: `/genflow --mode code สร้างตัวละคร 3D ชื่อ "${project.actor.name}" สไตล์ R15 Cel-Shaded มีขอบหมึกดำ (Inverted-Hull) เงาใต้เท้าติดพื้น และ CanvasTexture ผ้าพับคมๆ + จอมือถือข้อความ "${screenSummary}" พร้อมปุ่มเปลี่ยนสีหน้า ท่าทาง มุมกล้อง และกะพริบตา/ขยับปาก`,
+    step1: `/megen --mode code สร้างตัวละคร 3D ชื่อ "${project.actor.name}" สไตล์ R15 Cel-Shaded มีขอบหมึกดำ (Inverted-Hull) เงาใต้เท้าติดพื้น และ CanvasTexture ผ้าพับคมๆ + จอมือถือข้อความ "${screenSummary}" พร้อมปุ่มเปลี่ยนสีหน้า ท่าทาง มุมกล้อง และกะพริบตา/ขยับปาก`,
     step2: `นำตัวละคร "${project.actor.name}" ใส่ในฉาก ${project.environment.preset} (${project.aspectRatio}, ${project.fps}fps) มีฝน intensity=${project.environment.rainIntensity.toFixed(2)} ไฟกะพริบ=${project.environment.flickerStrength.toFixed(2)} แบ่งเป็น ${project.shots.length} ช็อตตามลำดับ:\n${shotList}\nเปิด TikTok Safe-Zone เพื่อไม่ให้ซับไตเติ้ลไทยทับปุ่มด้านขวา/ล่าง และ expose window.renderFrame(t)`,
     step3: `รัน tts_bridge.py สร้างเสียงพากย์ไทย (${project.shots[0]?.voice?.provider || 'edge'} / ${project.shots[0]?.voice?.voiceId || 'th-TH-NiwatNeural'}) เพื่อวัดความยาวจริงและ lip-sync envelope 24fps จากนั้นเรนเดอร์เป็น MP4 (${project.aspectRatio === '9:16' ? '720x1280' : '1280x720'}, ${project.fps}fps) ด้วย render_engine.py`,
   };

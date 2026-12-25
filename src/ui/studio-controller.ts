@@ -1,5 +1,5 @@
 /**
- * GenFlow Dual-Mode 3-Pane Studio Controller mounted inside `@mecraft/studio-shell`.
+ * meGen Dual-Mode 3-Pane Studio Controller mounted inside `@mecraft/studio-shell`.
  */
 
 import type { StudioShell } from '@mecraft/studio-shell';
@@ -13,7 +13,7 @@ import {
   validateProjectJson,
   type ActorExpression,
   type ActorPose,
-  type GenFlowProject,
+  type meGenProject,
   type RenderJobState,
   type ShotConfig,
   type TtsProvider,
@@ -21,7 +21,7 @@ import {
 
 export class StudioController {
   private shell: StudioShell;
-  private project: GenFlowProject = structuredClone(DEFAULT_DEMO_PROJECT);
+  private project: meGenProject = structuredClone(DEFAULT_DEMO_PROJECT);
   private mode: StudioMode = 'actor-lab';
   private selectedShotId: string;
   private safeZoneVisible = true;
@@ -192,7 +192,7 @@ export class StudioController {
     welcome.className = 'gm-welcome-card';
     welcome.innerHTML = `
       <div class="gm-welcome-title">
-        <span>GenFlow 3D Studio</span>
+        <span>meGen 3D Studio</span>
         <button class="gm-close-x" type="button" data-action="dismiss-welcome" aria-label="Close welcome card">×</button>
       </div>
       <p class="gm-welcome-desc">หมุนดูตัวละคร R15 Cel-Shaded เดโมได้ทันทีทางซ้าย — เชื่อมต่อ Local Bridge (<code>127.0.0.1:4173</code>) เมื่อต้องการสร้างเสียงพากย์ไทยและเรนเดอร์ MP4</p>
@@ -621,12 +621,12 @@ export class StudioController {
 
   private updateBridgeIndicator(online: boolean): void {
     if (this.hudDotEl) this.hudDotEl.classList.toggle('is-online', online);
-    if (this.hudTextEl) this.hudTextEl.textContent = online ? 'GenFlow Bridge: Live' : 'Standalone Demo';
+    if (this.hudTextEl) this.hudTextEl.textContent = online ? 'meGen Bridge: Live' : 'Standalone Demo';
     this.shell.updateStatus(
       'status-msg',
       online
-        ? `meMotion · GenFlow Bridge Connected (${this.bridge.getBaseUrl()})`
-        : 'meMotion · Standalone Browser Mode (Local Privacy)'
+        ? `meAnima · meGen Bridge Connected (${this.bridge.getBaseUrl()})`
+        : 'meAnima · Standalone Browser Mode (Local Privacy)'
     );
   }
 
@@ -638,7 +638,7 @@ export class StudioController {
         this.showWelcome = false;
       }
       await this.reloadFromBridge();
-      if (!silent) this.toast('Connected to GenFlow Bridge (127.0.0.1:4173)', 'success');
+      if (!silent) this.toast('Connected to meGen Bridge (127.0.0.1:4173)', 'success');
     } else if (!silent) {
       this.toast('Bridge offline — start studio_server.py on 127.0.0.1:4173', 'warning');
     }
@@ -808,7 +808,7 @@ export class StudioController {
     }
 
     this.shell.getModalManager().open({
-      title: '3-Step /genflow Prompt Builder',
+      title: '3-Step /megen Prompt Builder',
       body,
       size: 'lg',
     });
