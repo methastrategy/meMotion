@@ -1,7 +1,7 @@
 [package]
 name = "memotion"
-version = "1.0.0"
-description = "meMotion Studio — Motion Graphics & Keyframe Animation Studio"
+version = "2.0.0"
+description = "meAnima Studio — Dual-Mode 3D Actor & Cutscene Studio"
 authors = ["Metha Triparpanchit"]
 license = "MIT"
 edition = "2024"

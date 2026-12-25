@@ -11,13 +11,14 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "desktop:dev": "tauri dev",
+    "dev:live": "powershell.exe -NoProfile -Command \"$env:CARGO_TARGET_DIR='C:\\.cargo-target'; npm run desktop:dev\"",
     "desktop:build": "tauri build"
   },
   "dependencies": {
     "@mecraft/core-bridge": "*",
     "@mecraft/studio-shell": "*",
     "@mecraft/ui-tokens": "*",
-    "@tauri-apps/api": "^2.12.5",
+    "@tauri-apps/api": "2.12.5",
     "@tauri-apps/plugin-dialog": "^2.8.4",
     "@tauri-apps/plugin-fs": "^2.7.1",
     "three": "^0.188.0"

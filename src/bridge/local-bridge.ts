@@ -140,11 +140,28 @@ export class LocalBridgeClient {
     return body;
   }
 
-  public async startRenderMp4(opts?: { outFile?: string; fps?: number; duration?: number }): Promise<RenderJobState> {
+  public async startRenderMp4(opts?: {
+    outFile?: string;
+    fps?: number;
+    duration?: number;
+    renderUrl?: string;
+    selector?: string;
+  }): Promise<RenderJobState> {
+    const payload = { ...(opts || {}) };
+    if (!payload.renderUrl && typeof window !== 'undefined') {
+      const { protocol, hostname, origin } = window.location;
+      if (protocol === 'http:' && (hostname === 'localhost' || hostname === '127.0.0.1')) {
+        payload.renderUrl = `${origin}/?render=1&bridge=${encodeURIComponent(this.baseUrl)}`;
+        payload.selector = payload.selector || '#renderRoot';
+      } else if (protocol === 'tauri:' || hostname === 'tauri.localhost') {
+        payload.renderUrl = `http://localhost:5187/?render=1&bridge=${encodeURIComponent(this.baseUrl)}`;
+        payload.selector = payload.selector || '#renderRoot';
+      }
+    }
     const res = await fetch(`${this.baseUrl}/api/render/mp4`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(opts || {}),
+      body: JSON.stringify(payload),
     });
     const body = (await res.json()) as { ok: boolean; job?: RenderJobState; error?: string };
     if (!res.ok || !body.ok || !body.job) {

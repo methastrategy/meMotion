@@ -8,12 +8,13 @@ import {
   validateProjectJson,
 } from './project.js';
 
-describe('meGen project schema & timeline helpers', () => {
-  it('validates the built-in Bangkok Night Condo demo project', () => {
+describe('meGen project schema & audio-first timeline helpers', () => {
+  it('validates the built-in Bangkok Night Condo demo project including shotGapSec', () => {
     const res = validateProjectJson(DEFAULT_DEMO_PROJECT);
     expect(res.ok).toBe(true);
     if (res.ok) {
       expect(res.project.aspectRatio).toBe('9:16');
+      expect(res.project.shotGapSec).toBe(0.25);
       expect(res.project.shots).toHaveLength(3);
     }
   });
@@ -28,7 +29,7 @@ describe('meGen project schema & timeline helpers', () => {
     ).toBe(false);
   });
 
-  it('computes deterministic audio-first timeline segments', () => {
+  it('computes deterministic timeline segments and flags inter-shot silence gaps', () => {
     const segs = buildTimeline(DEFAULT_DEMO_PROJECT.shots, 0.25);
     expect(segs).toHaveLength(3);
     expect(segs[0].startSec).toBe(0);
@@ -36,8 +37,15 @@ describe('meGen project schema & timeline helpers', () => {
     expect(segs[1].startSec).toBeCloseTo(4.45, 4);
     expect(getTotalDuration(DEFAULT_DEMO_PROJECT.shots, 0.25)).toBeCloseTo(13.5, 4);
 
+    // Inside trailing gap between shot-01 (ends 4.2) and shot-02 (starts 4.45)
+    const gapHit = getActiveSegmentAt(segs, 4.3);
+    expect(gapHit?.segment.shot.id).toBe('shot-01');
+    expect(gapHit?.inGap).toBe(true);
+
+    // Inside shot-02
     const active = getActiveSegmentAt(segs, 5.0);
     expect(active?.segment.shot.id).toBe('shot-02');
+    expect(active?.inGap).toBe(false);
     expect(active?.localT).toBeCloseTo(0.55, 4);
   });
 

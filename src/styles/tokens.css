@@ -1,0 +1,121 @@
+/* meAnima Studio — Direction A: Warm Cinema Darkroom Tokens */
+
+:root {
+  color-scheme: dark;
+
+  /* Surface Stepping (Flat, Hairline-Separated) */
+  --bg-stage: #0e0e10;
+  --bg-header: #111114;
+  --bg-panel: #161619;
+  --bg-raised: #1e1e23;
+  --bg-hover: #26262d;
+  --bg-active: #2d2922;
+  --bg-input: #101013;
+
+  /* Hairlines */
+  --border-hairline: #26262b;
+  --border-strong: #37373f;
+  --border-focus: #e5a23e;
+
+  /* Ink */
+  --ink-primary: #f2f0ec;
+  --ink-secondary: #a8a49c;
+  --ink-muted: #78746d;
+  --ink-on-amber: #15110a;
+
+  /* Accents */
+  --accent-amber: #e5a23e;
+  --accent-amber-hover: #f0b458;
+  --accent-amber-soft: rgba(229, 162, 62, 0.14);
+  --status-live: #22c55e;
+  --status-live-soft: rgba(34, 197, 94, 0.14);
+  --status-warn: #e5a23e;
+  --status-danger: #e5534b;
+  --status-danger-soft: rgba(229, 83, 75, 0.14);
+
+  /* Typography */
+  --font-display: "Space Grotesk", "IBM Plex Sans Thai", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans Thai", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Spacing & Radii */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --header-h: 40px;
+  --rail-w: 44px;
+  --timeline-h: 164px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 140ms;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-stage);
+  color: var(--ink-primary);
+  font-family: var(--font-body);
+  font-size: 12px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+input,
+textarea {
+  user-select: text;
+}
+
+/* Custom thin dark scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #2f2f36 transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: #2f2f36;
+  border-radius: 999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: #42424d;
+}
+
+/* Hard Invariant MD001 — Keyboard Focus Visibility */
+:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* Hard Invariant MD002 — Reduced Motion Compliance */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

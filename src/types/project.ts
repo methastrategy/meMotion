@@ -62,6 +62,7 @@ export interface meGenProject {
   title: string;
   aspectRatio: AspectRatio;
   fps: number;
+  shotGapSec: number;
   environment: EnvironmentConfig;
   actor: ActorConfig;
   shots: ShotConfig[];
@@ -112,6 +113,7 @@ export const DEFAULT_DEMO_PROJECT: meGenProject = {
   title: 'แจ้งเตือนฉุกเฉิน ชั้น 18',
   aspectRatio: '9:16',
   fps: 24,
+  shotGapSec: 0.25,
   environment: {
     preset: 'bangkok-night-condo',
     rainIntensity: 0.65,
@@ -142,7 +144,7 @@ export const DEFAULT_DEMO_PROJECT: meGenProject = {
       label: 'Phone Alert Close-Up',
       durationSec: 4.2,
       durationSource: 'estimate',
-      camera: { pos: [0.35, 1.38, 1.55], target: [0.08, 1.18, 0.25], fov: 38 },
+      camera: { pos: [0.55, 1.48, 2.75], target: [0.05, 1.22, 0.0], fov: 40 },
       cameraLockedByUser: false,
       expression: 'shock',
       pose: 'hold-phone',
@@ -223,6 +225,7 @@ export function validateProjectJson(raw: unknown): { ok: true; project: meGenPro
     title: typeof obj.title === 'string' && obj.title.trim() ? obj.title.trim() : 'Untitled meGen Cutscene',
     aspectRatio: aspect,
     fps,
+    shotGapSec: Math.max(0, Math.min(3, Number.isFinite(Number(obj.shotGapSec)) ? Number(obj.shotGapSec) : 0.25)),
     environment: {
       preset: envObj.preset === 'studio-neutral' ? 'studio-neutral' : 'bangkok-night-condo',
       rainIntensity: clamp01(envObj.rainIntensity ?? 0.65),
@@ -285,16 +288,24 @@ export function getTotalDuration(shots: ShotConfig[], gapSec = 0): number {
   return segs.length > 0 ? segs[segs.length - 1].endSec : 0;
 }
 
-export function getActiveSegmentAt(segments: TimelineSegment[], tSec: number): { segment: TimelineSegment; localT: number } | null {
+export function getActiveSegmentAt(
+  segments: TimelineSegment[],
+  tSec: number
+): { segment: TimelineSegment; localT: number; inGap: boolean } | null {
   if (segments.length === 0) return null;
   const clamped = Math.max(0, tSec);
-  for (const seg of segments) {
+  for (let i = 0; i < segments.length; i++) {
+    const seg = segments[i];
     if (clamped < seg.endSec) {
-      return { segment: seg, localT: Math.max(0, clamped - seg.startSec) };
+      return { segment: seg, localT: Math.max(0, clamped - seg.startSec), inGap: false };
+    }
+    const next = segments[i + 1];
+    if (next && clamped < next.startSec) {
+      return { segment: seg, localT: seg.durationSec, inGap: true };
     }
   }
   const last = segments[segments.length - 1];
-  return { segment: last, localT: last.durationSec };
+  return { segment: last, localT: last.durationSec, inGap: false };
 }
 
 export function buildThreeStepPrompts(project: meGenProject): { step1: string; step2: string; step3: string } {
