@@ -1,5 +1,5 @@
 /**
- * Dual-mode connector for the optional meGen Loopback Bridge (`127.0.0.1:4173`).
+ * Dual-mode connector for the optional megen-skill Loopback Bridge (`127.0.0.1:4173`).
  * Falls back cleanly to Standalone Browser Mode when running on `meapps.vercel.app`
  * or when the Python bridge is not running.
  */

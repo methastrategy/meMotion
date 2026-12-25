@@ -1,7 +1,7 @@
 /**
  * 1-Command Local Studio Launcher (`npm run studio:live`).
  * Starts:
- *   1. Local meGen Python bridge (`studio_server.py` on http://127.0.0.1:4173)
+ *   1. Local megen-skill Python bridge (`studio_server.py` on http://127.0.0.1:4173)
  *   2. Vite dev server (`http://localhost:5187`) if not already listening
  */
 
@@ -16,7 +16,7 @@ const BRIDGE_PORT = 4173;
 const VITE_PORT = 5187;
 const STUDIO_SERVER =
   process.env.MEGEN_STUDIO_SERVER ||
-  path.resolve(ROOT, '..', '..', 'meAi', 'uas', 'skills', 'megen', 'scripts', 'studio_server.py');
+  path.resolve(ROOT, '..', '..', 'meAi', 'megen-skill', 'scripts', 'studio_server.py');
 const PROJECT_DIR = process.env.MEANIMA_PROJECT_DIR || path.join(ROOT, '.meanima-project');
 
 function isPortOpen(port, host = '127.0.0.1') {
@@ -50,7 +50,7 @@ async function run() {
         init.on('exit', (code) => (code === 0 ? resolve() : reject(new Error(`init-demo exited ${code}`))));
       });
     }
-    console.log(`[studio:live] Starting meGen bridge on http://127.0.0.1:${BRIDGE_PORT}...`);
+    console.log(`[studio:live] Starting megen-skill bridge on http://127.0.0.1:${BRIDGE_PORT}...`);
     const bridgeArgs = [STUDIO_SERVER, '--project-dir', PROJECT_DIR, '--port', String(BRIDGE_PORT)];
     const distDir = path.join(ROOT, 'dist');
     if (fs.existsSync(path.join(distDir, 'index.html'))) {
@@ -67,8 +67,10 @@ async function run() {
   const viteListening = (await isPortOpen(VITE_PORT, '::1')) || (await isPortOpen(VITE_PORT, '127.0.0.1'));
   if (!viteListening) {
     console.log(`[studio:live] Starting Vite UI on http://localhost:${VITE_PORT}...`);
-    const npmCmd = process.platform === 'win32' ? 'npm.cmd' : 'npm';
-    const vite = spawn(npmCmd, ['run', 'dev'], { cwd: ROOT, stdio: 'inherit' });
+    const viteBin = path.join(ROOT, 'node_modules', 'vite', 'bin', 'vite.js');
+    const vite = fs.existsSync(viteBin)
+      ? spawn(process.execPath, [viteBin], { cwd: ROOT, stdio: 'inherit' })
+      : spawn(process.platform === 'win32' ? 'npm.cmd' : 'npm', ['run', 'dev'], { cwd: ROOT, stdio: 'inherit', shell: process.platform === 'win32' });
     children.push(vite);
   } else {
     console.log(`[studio:live] Reusing running Vite dev server on http://localhost:${VITE_PORT}`);

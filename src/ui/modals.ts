@@ -1,5 +1,5 @@
 /**
- * Accessible darkroom modals (Quick-Start Onboarding & 3-Step /megen Prompt Builder).
+ * Accessible darkroom modals (Quick-Start Onboarding & 3-Step /megen-skill Prompt Builder).
  */
 
 import { buildThreeStepPrompts, type meGenProject } from '../types/project.js';
@@ -92,7 +92,7 @@ export function openPromptBuilderModal(project: meGenProject): void {
     field.append(top, pre);
     body.appendChild(field);
   }
-  openModal('3-Step /megen Prompt Builder', body);
+  openModal('3-Step /megen-skill Prompt Builder', body);
 }
 
 export function openQuickStartModal(

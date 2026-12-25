@@ -13,7 +13,7 @@
 </div>
 
 > [!NOTE]
-> **Dual-Mode Export:** Use directly in the browser at [`meanima.vercel.app`](https://meanima.vercel.app/) with built-in **Browser Video Recorder**, Cover PNG export, and Publish Kit. Connect the optional local **`meGen` bridge** (`127.0.0.1:4173`) to unlock multi-voice Thai `edge-tts`, `gemini-api` / custom `.wav/.mp3` upload, procedural copyright-safe SFX/BGM mixing (`-14 LUFS`), and **Full HD `1080x1920` MP4** rendering.
+> **Dual-Mode Export:** Use directly in the browser at [`meanima.vercel.app`](https://meanima.vercel.app/) with built-in **Browser Video Recorder**, Cover PNG export, and Publish Kit. Connect the optional local **[`megen-skill`](https://github.com/methastrategy/megen-skill) bridge** (`127.0.0.1:4173`) to unlock multi-voice Thai `edge-tts`, `gemini-api` / custom `.wav/.mp3` upload, procedural copyright-safe SFX/BGM mixing (`-14 LUFS`), and **Full HD `1080x1920` MP4** rendering.
 
 ---
 
@@ -24,7 +24,7 @@
 - **3 Ready-Made Thai Templates:** Horror/Twist (`สยองขวัญ/หักมุม`), Comedy (`ตลก/เสียดสี 2 คน`), and Storytelling (`เล่าเรื่อง/ความรู้`) + Episode Library (`localStorage`)
 - **Copyright-Safe Audio Pipeline:** Multi-voice Thai TTS (`th-TH-NiwatNeural`, `th-TH-PremwadeeNeural` with transparent outage fallback notice, `gemini-api`, or custom `.wav`/`.mp3` upload) + procedural `numpy`/`scipy` BGM & SFX (`horror-drone`, `comedy-upbeat`, `mystery-lofi`, `door-knock`, `phone-buzz`, `sting-hit`, `heartbeat`, `whoosh`, `comedy-boing`)
 - **Publish Kit:** Pre-publish retention checklist, `1080x1920` Cover PNG, 3 title ideas, and ready-to-copy Thai caption + hashtags
-- **AI / MCP Ready:** Connect any MCP client (Claude Desktop, Cursor, Codex) to `meAnima` via `megen_mcp.py` in [`methastrategy/uas`](https://github.com/methastrategy/uas)
+- **AI / MCP Ready:** Connect any MCP client (Claude Desktop, Cursor, Codex) to `meAnima` via `megen_skill_mcp.py` in [`methastrategy/megen-skill`](https://github.com/methastrategy/megen-skill)
 
 ---
 
@@ -36,10 +36,10 @@ Open **[https://meanima.vercel.app/](https://meanima.vercel.app/)** — pick a t
 ### 2. Full HD `1080x1920` Local Studio (Recommended for Creators)
 First-time dependency setup (Windows PowerShell — installs `edge-tts`, `playwright`, `imageio-ffmpeg`, `numpy`, `scipy`, and Chromium):
 ```powershell
-powershell -ExecutionPolicy Bypass -File "..\meAi\uas\skills\megen\scripts\setup_megen.ps1"
+powershell -ExecutionPolicy Bypass -File "..\meAi\megen-skill\scripts\setup_megen_skill.ps1"
 ```
 
-Run `meAnima Studio` + local `meGen` bridge in one command:
+Run `meAnima Studio` + local `megen-skill` bridge in one command:
 ```bash
 git clone https://github.com/methastrategy/meMotion.git
 cd meMotion
@@ -48,13 +48,13 @@ npm run studio:live
 ```
 Open `http://localhost:5187/` (or serve the built `dist/` directly via `studio_server.py --static-dir dist` for packaged desktop rendering without Vite).
 
-### 3. Connect an AI Agent via MCP (`megen_mcp.py`)
+### 3. Connect an AI Agent via MCP (`megen_skill_mcp.py`)
 ```json
 {
   "mcpServers": {
-    "megen": {
+    "megen-skill": {
       "command": "python",
-      "args": ["<path-to-uas>/skills/megen/scripts/megen_mcp.py"],
+      "args": ["<path-to-megen-skill>/scripts/megen_skill_mcp.py"],
       "env": { "MEGEN_BRIDGE_URL": "http://127.0.0.1:4173" }
     }
   }

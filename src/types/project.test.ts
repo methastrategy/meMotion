@@ -8,7 +8,7 @@ import {
   validateProjectJson,
 } from './project.js';
 
-describe('meGen project schema & audio-first timeline helpers', () => {
+describe('megen-skill project schema & audio-first timeline helpers', () => {
   it('validates the built-in Bangkok Night Condo demo project including shotGapSec', () => {
     const res = validateProjectJson(DEFAULT_DEMO_PROJECT);
     expect(res.ok).toBe(true);

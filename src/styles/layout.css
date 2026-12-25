@@ -384,12 +384,12 @@
   }
 }
 
-/* Headless ?render=1 burned-in subtitle overlay (matches Safe-Zone inside 9:16 & 16:9) */
+/* Headless ?render=1 burned-in subtitle overlay (1:1 WYSIWYG parity with .ma-stage-subtitle) */
 .ma-render-subtitle {
   position: absolute;
-  left: 6%;
-  right: 12%;
-  bottom: 18%;
+  left: 7%;
+  right: 15%;
+  bottom: 20%;
   z-index: 6;
   text-align: center;
   text-wrap: balance;

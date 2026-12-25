@@ -13,10 +13,25 @@ import {
 } from '../types/project.js';
 import { applySubtitleStyleClass, setThaiSubtitleText } from './subtitle-renderer.js';
 
+export const DEFAULT_BRIDGE_URL = 'http://127.0.0.1:4173';
+
+export function sanitizeBridgeUrl(raw: string | null | undefined): string {
+  const candidate = (raw || '').trim();
+  if (!candidate) return DEFAULT_BRIDGE_URL;
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== 'http:') return DEFAULT_BRIDGE_URL;
+    const host = parsed.hostname.toLowerCase();
+    if (host !== '127.0.0.1' && host !== 'localhost') return DEFAULT_BRIDGE_URL;
+    return `${parsed.protocol}//${parsed.host}`;
+  } catch {
+    return DEFAULT_BRIDGE_URL;
+  }
+}
+
 export async function mountRenderView(container: HTMLElement): Promise<void> {
   const params = new URLSearchParams(window.location.search);
-  const bridgeParam = params.get('bridge') || 'http://127.0.0.1:4173';
-  const bridgeBase = bridgeParam.replace(/\/+$/, '');
+  const bridgeBase = sanitizeBridgeUrl(params.get('bridge'));
 
   const resolveAssetUrl = (relPath: string): string => {
     if (/^(data:|blob:|https?:\/\/)/i.test(relPath)) return relPath;

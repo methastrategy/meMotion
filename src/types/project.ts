@@ -1,5 +1,5 @@
 /**
- * Shared SSOT contract (`project.json` v1.0 / v1.1) between meGen scripts and meAnima Studio UI.
+ * Shared SSOT contract (`project.json` v1.0 / v1.1) between megen-skill scripts and meAnima Studio UI.
  * 100% backward-compatible with legacy v1.0 single-actor files.
  */
 
@@ -454,7 +454,7 @@ export function validateProjectJson(raw: unknown): { ok: true; project: meGenPro
   const project: meGenProject = {
     schemaVersion,
     projectId: typeof obj.projectId === 'string' && obj.projectId.trim() ? obj.projectId.trim() : 'custom-project',
-    title: typeof obj.title === 'string' && obj.title.trim() ? obj.title.trim() : 'Untitled meGen Cutscene',
+    title: typeof obj.title === 'string' && obj.title.trim() ? obj.title.trim() : 'Untitled megen-skill Cutscene',
     aspectRatio: aspect,
     fps,
     shotGapSec: Math.max(0, Math.min(3, Number.isFinite(Number(obj.shotGapSec)) ? Number(obj.shotGapSec) : 0.25)),

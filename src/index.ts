@@ -16,11 +16,11 @@ export const APP_METADATA = {
   title: 'meAnima Studio — 3D Actor & Cutscene Studio',
   tagline: 'Warm Cinema Darkroom 3D Cel-Shaded Actor & Audio-First Cutscene Studio',
   category: 'VIDEO_MOTION',
-  version: '2.0.0',
+  version: '2.1.0',
   status: 'production',
-  inspiredBy: 'meGen 3D / DaVinci Cut / Blender',
+  inspiredBy: 'megen-skill 3D / DaVinci Cut / Blender',
   supportedExtensions: ['.project.json', '.motion', '.lottie.json'],
-  privacyInvariant: '100% In-Device Local Privacy (Optional 127.0.0.1 meGen Bridge)',
+  privacyInvariant: '100% In-Device Local Privacy (Optional 127.0.0.1 megen-skill Bridge)',
 } as const;
 
 export function getAppInfo() {

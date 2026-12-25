@@ -5,7 +5,7 @@ Inherits `../AGENTS.md`. Scope: `meMotion` repo (`src/` + `src-tauri/`), branded
 ## 1. Live-First Preview & Iteration (Same Workflow as `meIDE`)
 - **Open live native window (HMR):** `npm run dev:live` (launches Tauri desktop window backed by Vite HMR on `http://localhost:5187`, compiling Cargo into `C:\.cargo-target` to preserve `D:` free space).
 - **Quick browser-only preview:** `npm run dev` (`http://localhost:5187`).
-- **Optional local `meGen` bridge:** run `studio_server.py` (`127.0.0.1:4173`) alongside `dev:live` to test live SSE hot-reload, Thai TTS, and MP4 export.
+- **Optional local `megen-skill` bridge:** run `studio_server.py` (`127.0.0.1:4173`) from `methastrategy/megen-skill` alongside `dev:live` to test live SSE hot-reload, Thai TTS, and MP4 export.
 - **No premature builds or public releases:** Do **not** run `npm run desktop:build` or push to `origin/main` (triggering Vercel deploy on `meanima.vercel.app`) until the user explicitly confirms they are satisfied and asks to **freeze / build / publish**.
 
 ## 2. Fast Verification During Iteration
