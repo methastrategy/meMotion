@@ -1,5 +1,5 @@
 /**
- * @file meMotion (memotion) — Branded as meAnima Studio
+ * @file meAnima (meanima) — meAnima Studio
  * Dual-Mode 3D Cel-Shaded Actor, Thai Voiceover & Cutscene Studio
  * Part of meApps Creative & Document Suite
  */
@@ -11,7 +11,7 @@ import './styles/desktop-stage.css';
 import { MeAnimaApp } from './ui/app-shell.js';
 
 export const APP_METADATA = {
-  id: 'memotion',
+  id: 'meanima',
   name: 'meAnima',
   title: 'meAnima Studio — 3D Actor & Cutscene Studio',
   tagline: 'Warm Cinema Darkroom 3D Cel-Shaded Actor & Audio-First Cutscene Studio',

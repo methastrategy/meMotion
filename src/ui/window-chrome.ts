@@ -78,7 +78,7 @@ export function createDesktopShortcutLayer(onRelaunch: () => void): HTMLElement 
   btn.type = 'button';
   btn.className = 'ma-desktop-shortcut';
   btn.title = 'Launch meAnima Studio';
-  btn.innerHTML = `<img src="./branding/memotion.png" alt="" /><span>meAnima</span>`;
+  btn.innerHTML = `<img src="./branding/meanima.png" alt="" /><span>meAnima</span>`;
   btn.addEventListener('click', onRelaunch);
 
   layer.appendChild(btn);

@@ -41,8 +41,8 @@ powershell -ExecutionPolicy Bypass -File "..\meAi\megen-skill\scripts\setup_mege
 
 Run `meAnima Studio` + local `megen-skill` bridge in one command:
 ```bash
-git clone https://github.com/methastrategy/meMotion.git
-cd meMotion
+git clone https://github.com/methastrategy/meAnima.git
+cd meAnima
 npm install
 npm run studio:live
 ```

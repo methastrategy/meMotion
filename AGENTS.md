@@ -1,6 +1,6 @@
-# meAnima Studio (`meMotion`) — Project Engineering Rules
+# meAnima Studio — Project Engineering Rules
 
-Inherits `../AGENTS.md`. Scope: `meMotion` repo (`src/` + `src-tauri/`), branded as **meAnima Studio**.
+Inherits `../AGENTS.md`. Scope: `meAnima` repo (`src/` + `src-tauri/`), branded as **meAnima Studio**.
 
 ## 1. Live-First Preview & Iteration (Same Workflow as `meIDE`)
 - **Open live native window (HMR):** `npm run dev:live` (launches Tauri desktop window backed by Vite HMR on `http://localhost:5187`, compiling Cargo into `C:\.cargo-target` to preserve `D:` free space).

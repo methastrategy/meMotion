@@ -2,7 +2,7 @@
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "meAnima Studio",
   "version": "2.1.0",
-  "identifier": "com.mecraft.memotion",
+  "identifier": "com.mecraft.meanima",
   "build": {
     "frontendDist": "../dist",
     "devUrl": "http://localhost:5187",

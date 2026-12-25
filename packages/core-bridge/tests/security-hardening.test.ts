@@ -21,7 +21,7 @@ const APPS_15 = [
   'mefilm',
   'meide',
   'melight',
-  'memotion',
+  'meanima',
   'mepdf',
   'mephoto',
   'mesheet',

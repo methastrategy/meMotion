@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Hardened filesystem and window capabilities for meMotion",
+  "description": "Hardened filesystem and window capabilities for meAnima",
   "windows": [
     "main"
   ],

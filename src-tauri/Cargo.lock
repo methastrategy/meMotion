@@ -1928,7 +1928,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "memotion"
+name = "meanima"
 version = "2.1.0"
 dependencies = [
  "log",

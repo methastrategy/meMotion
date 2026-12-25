@@ -74,7 +74,7 @@ export function createDesktopTaskbar(onAppToggle: () => void): TaskbarHandle {
       <span class="ma-os-static-icon ma-os-start" aria-hidden="true">${ICON_START}</span>
       <span class="ma-os-static-pill" aria-hidden="true">${ICON_SEARCH}<span>Search</span></span>
       <button type="button" class="ma-os-app-btn is-active" data-role="app-toggle" title="Minimize meAnima Studio" aria-label="Minimize meAnima Studio" aria-pressed="true">
-        <img src="./branding/memotion.png" alt="meAnima" />
+        <img src="./branding/meanima.png" alt="meAnima" />
         <span class="ma-os-app-dot" aria-hidden="true"></span>
       </button>
     </div>

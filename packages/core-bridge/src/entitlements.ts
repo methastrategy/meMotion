@@ -46,7 +46,7 @@ export const OFFICIAL_STUDIOS: Record<string, string> = {
   meaudio: 'meAudio Studio',
   mefilm: 'meFilm Studio',
   melight: 'meLight Studio',
-  memotion: 'meMotion Studio',
+  meanima: 'meAnima Studio',
   medesign: 'meDesign Studio',
   mecad: 'meCAD Studio',
   metexture: 'meTexture Studio',

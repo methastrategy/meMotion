@@ -1,5 +1,5 @@
 [package]
-name = "memotion"
+name = "meanima"
 version = "2.1.0"
 description = "meAnima Studio — Dual-Mode 3D Actor & Cutscene Studio"
 authors = ["Metha Triparpanchit"]
@@ -8,7 +8,7 @@ edition = "2024"
 rust-version = "1.90"
 
 [lib]
-name = "memotion_lib"
+name = "meanima_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
