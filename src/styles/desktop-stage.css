@@ -1,0 +1,398 @@
+/* Locked 1920x1080 virtual desktop monitor with OS taskbar (web preview only — matches meIDE) */
+
+.ma-desktop-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100vw;
+  height: 100vh;
+  background: #070709;
+  overflow: hidden;
+}
+
+.ma-desktop-viewport {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+  background: #070709;
+}
+
+.ma-desktop-stage {
+  position: relative;
+  flex: none;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.ma-desktop-stage.is-simulated {
+  display: flex;
+  flex-direction: column;
+  transform-origin: center center;
+  background: radial-gradient(ellipse at 24% 18%, #261f18 0%, #141317 48%, #0a0a0d 100%);
+  box-shadow: 0 0 0 1px #2a2a31;
+}
+
+.ma-desktop-workarea {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+}
+
+/* Desktop shortcut layer (shown when simulated window is closed) */
+.ma-desktop-shortcut-layer {
+  position: absolute;
+  inset: 0;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.ma-desktop-shortcut {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 92px;
+  padding: 10px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-primary);
+  font-family: var(--font-body);
+  font-size: 13px;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+  cursor: pointer;
+}
+
+.ma-desktop-shortcut:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.ma-desktop-shortcut img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  border-radius: 8px;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55));
+}
+
+/* Simulated app window states & 8-edge resize handles */
+.ma-desktop-stage.is-simulated .ma-app.ma-web-window {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+
+.ma-desktop-stage.is-simulated .ma-app.ma-web-window.is-maximized {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  border: 0;
+  box-shadow: none;
+}
+
+.ma-app.ma-web-window:not(.is-maximized) {
+  border: 1px solid #3c3c46;
+  border-radius: 10px;
+  box-shadow: 0 28px 84px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  z-index: 20;
+}
+
+.ma-app.ma-web-window.is-minimized,
+.ma-app.ma-web-window.is-closed {
+  display: none;
+}
+
+.ma-app.ma-web-window.is-resizing {
+  user-select: none;
+}
+
+.ma-app.ma-web-window.is-resizing canvas {
+  pointer-events: none;
+}
+
+.ma-win-resize-handle {
+  position: absolute;
+  z-index: 50;
+  touch-action: none;
+}
+
+.ma-app.ma-web-window.is-maximized .ma-win-resize-handle {
+  display: none;
+}
+
+.ma-win-resize-handle.dir-n { top: -4px; left: 10px; right: 10px; height: 8px; cursor: ns-resize; }
+.ma-win-resize-handle.dir-s { bottom: -4px; left: 10px; right: 10px; height: 8px; cursor: ns-resize; }
+.ma-win-resize-handle.dir-e { right: -4px; top: 10px; bottom: 10px; width: 8px; cursor: ew-resize; }
+.ma-win-resize-handle.dir-w { left: -4px; top: 10px; bottom: 10px; width: 8px; cursor: ew-resize; }
+.ma-win-resize-handle.dir-ne { top: -5px; right: -5px; width: 12px; height: 12px; cursor: nesw-resize; }
+.ma-win-resize-handle.dir-nw { top: -5px; left: -5px; width: 12px; height: 12px; cursor: nwse-resize; }
+.ma-win-resize-handle.dir-se { bottom: -5px; right: -5px; width: 12px; height: 12px; cursor: nwse-resize; }
+.ma-win-resize-handle.dir-sw { bottom: -5px; left: -5px; width: 12px; height: 12px; cursor: nesw-resize; }
+
+/* Integrated window caption SVG buttons */
+.ma-win-btn svg {
+  width: 12px;
+  height: 12px;
+  display: block;
+}
+
+.ma-win-controls {
+  border-left: 1px solid var(--border-hairline);
+}
+
+/* OS Taskbar (48px) */
+.ma-os-taskbar {
+  flex: 0 0 48px;
+  height: 48px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 0 14px;
+  background: rgba(18, 18, 22, 0.94);
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+  color: #e5e3de;
+  font-family: "Segoe UI", "IBM Plex Sans Thai", system-ui, sans-serif;
+  font-size: 12px;
+  user-select: none;
+  z-index: 80;
+}
+
+.ma-os-taskbar-center {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+}
+
+.ma-os-static-icon,
+.ma-os-static-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 36px;
+  border-radius: 6px;
+  color: #c7c4bd;
+  pointer-events: none;
+}
+
+.ma-os-static-icon {
+  width: 40px;
+}
+
+.ma-os-start svg {
+  width: 17px;
+  height: 17px;
+  color: #60a5fa;
+}
+
+.ma-os-static-pill {
+  padding: 0 14px 0 11px;
+  min-width: 178px;
+  justify-content: flex-start;
+  height: 32px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #a8a49c;
+  font-size: 13px;
+}
+
+.ma-os-static-pill svg {
+  width: 14px;
+  height: 14px;
+}
+
+.ma-os-app-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.ma-os-app-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.ma-os-app-btn.is-active {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.ma-os-app-btn img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  border-radius: 4px;
+}
+
+.ma-os-app-dot {
+  position: absolute;
+  bottom: 2px;
+  width: 6px;
+  height: 3px;
+  border-radius: 999px;
+  background: #8c8880;
+  transition: width 120ms ease, background-color 120ms ease;
+}
+
+.ma-os-app-btn.is-active .ma-os-app-dot {
+  width: 16px;
+  background: var(--accent-amber);
+}
+
+.ma-os-app-btn.is-closed .ma-os-app-dot {
+  display: none;
+}
+
+.ma-os-taskbar-tray {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  color: #d7d4ce;
+  pointer-events: none;
+}
+
+.ma-os-tray-lang {
+  font-size: 12px;
+  letter-spacing: 0.02em;
+}
+
+.ma-os-tray-icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ma-os-tray-icons svg {
+  width: 15px;
+  height: 15px;
+}
+
+.ma-os-tray-clock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.18;
+  font-variant-numeric: tabular-nums;
+}
+
+.ma-os-tray-clock strong {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.ma-os-tray-clock small {
+  font-size: 11px;
+  color: #a8a49c;
+}
+
+/* Lock full desktop 4-zone studio layout inside the virtual 1920x1080 monitor even on narrow browser windows */
+.ma-desktop-stage.is-simulated .ma-header {
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  padding: 0 0 0 12px;
+  gap: 8px;
+}
+
+.ma-desktop-stage.is-simulated .ma-header-center {
+  display: inline-flex;
+}
+
+.ma-desktop-stage.is-simulated .ma-header-right .ma-btn[title^="Undo"],
+.ma-desktop-stage.is-simulated .ma-header-right .ma-btn[title^="Redo"],
+.ma-desktop-stage.is-simulated .ma-header-right .ma-btn[title^="Quick-Start"] {
+  display: inline-flex;
+}
+
+.ma-desktop-stage.is-simulated .ma-proj-title {
+  display: inline;
+}
+
+.ma-desktop-stage.is-simulated .ma-rail {
+  display: flex;
+}
+
+.ma-desktop-stage.is-simulated .ma-left-dock {
+  display: flex;
+  position: relative;
+  width: 224px !important;
+  max-height: none;
+  border-top: 0;
+  border-right: 1px solid var(--border-hairline);
+  box-shadow: none;
+  z-index: auto;
+}
+
+.ma-desktop-stage.is-simulated .ma-left-dock.is-collapsed {
+  display: none;
+}
+
+.ma-desktop-stage.is-simulated .ma-inspector {
+  display: flex;
+  position: relative;
+  width: 268px !important;
+  max-height: none;
+  border-top: 0;
+  border-left: 1px solid var(--border-hairline);
+  box-shadow: none;
+  z-index: auto;
+}
+
+.ma-desktop-stage.is-simulated .ma-stage {
+  padding: 18px;
+}
+
+.ma-desktop-stage.is-simulated .ma-stage-frame {
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+}
+
+.ma-desktop-stage.is-simulated .ma-stage-frame.is-landscape {
+  width: min(100%, 960px);
+  height: auto;
+  max-height: 100%;
+}
+
+.ma-desktop-stage.is-simulated .ma-timeline {
+  height: var(--timeline-h);
+}
+
+.ma-desktop-stage.is-simulated .ma-timeline.is-collapsed {
+  height: 36px;
+}
+
+.ma-desktop-stage.is-simulated .ma-tl-toolbar {
+  height: 32px;
+  padding: 0 10px;
+}
+
+.ma-desktop-stage.is-simulated .ma-tl-body {
+  display: flex !important;
+}
+
+.ma-desktop-stage.is-simulated .ma-tl-group .ma-btn[title^="Zoom"],
+.ma-desktop-stage.is-simulated .ma-tl-group .ma-btn[title="Toggle Timeline"] {
+  display: inline-flex;
+}
+
+.ma-desktop-stage.is-simulated .ma-mobile-nav {
+  display: none !important;
+}

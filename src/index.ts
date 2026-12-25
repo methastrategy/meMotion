@@ -7,6 +7,7 @@
 import './styles/tokens.css';
 import './styles/layout.css';
 import './styles/controls.css';
+import './styles/desktop-stage.css';
 import { MeAnimaApp } from './ui/app-shell.js';
 
 export const APP_METADATA = {

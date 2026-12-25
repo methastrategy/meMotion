@@ -384,23 +384,33 @@
   }
 }
 
-/* Headless ?render=1 burned-in subtitle overlay */
+/* Headless ?render=1 burned-in subtitle overlay (matches Safe-Zone inside 9:16 & 16:9) */
 .ma-render-subtitle {
   position: absolute;
-  left: 7%;
-  right: 7%;
+  left: 6%;
+  right: 12%;
   bottom: 18%;
+  z-index: 6;
   text-align: center;
+  text-wrap: balance;
+  line-break: strict;
   font-family: "IBM Plex Sans Thai", "Leelawadee UI", "Tahoma", sans-serif;
-  font-size: clamp(20px, 3.8vw, 32px);
+  font-size: clamp(24px, 4.2vw, 48px);
   font-weight: 700;
-  line-height: 1.4;
+  line-height: 1.42;
   color: #f8f7f4;
   padding: 10px 16px;
   background: rgba(14, 14, 16, 0.78);
-  border-radius: 8px;
+  border-radius: 10px;
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
   pointer-events: none;
+}
+
+#renderRoot.is-landscape .ma-render-subtitle {
+  left: 10%;
+  right: 10%;
+  bottom: 8%;
+  font-size: clamp(24px, 2.8vw, 44px);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,27 +1,44 @@
 /**
- * Single reactive state store for meAnima Studio (pub/sub + 30-step Undo/Redo + Shot CRUD + localStorage draft).
+ * Single reactive state store for meAnima Studio
+ * (pub/sub + 30-step Undo/Redo + Shot CRUD + 4-Step Creator UX + Episode Library + localStorage draft).
  */
 
 import {
   DEFAULT_DEMO_PROJECT,
+  getActorConfigFromProfile,
   getTotalDuration,
   validateProjectJson,
   type EnvelopeData,
   type meGenProject,
   type RenderJobState,
   type ShotConfig,
+  type StoryGenre,
 } from '../types/project.js';
+import { createProjectFromTemplate } from '../types/story-templates.js';
 
 export type StudioMode = 'actor-lab' | 'cutscene';
+export type CreatorStep = 1 | 2 | 3 | 4;
 export type LeftDockTab = 'shots' | 'actor' | 'prompts';
 export type MobileSheet = 'none' | 'shots' | 'actor' | 'inspector' | 'prompts';
 export type BridgeStatus = 'standalone' | 'connecting' | 'online' | 'error';
 
 export const DRAFT_STORAGE_KEY = 'meanima:draft:v1';
+export const LIBRARY_STORAGE_KEY = 'meanima:library:v1';
+
+export interface LibraryEpisode {
+  id: string;
+  title: string;
+  genre: StoryGenre;
+  updatedAt: number;
+  project: meGenProject;
+}
 
 export interface StudioState {
   project: meGenProject;
   mode: StudioMode;
+  creatorStep: CreatorStep;
+  proMode: boolean;
+  activeActorSlot: 0 | 1;
   leftTab: LeftDockTab;
   leftOpen: boolean;
   mobileSheet: MobileSheet;
@@ -38,9 +55,11 @@ export interface StudioState {
   bridgeStatus: BridgeStatus;
   bridgeUrl: string;
   busyTts: boolean;
+  renderResolution: '1080p' | '720p';
   renderJob: RenderJobState;
   envelopes: Record<string, EnvelopeData>;
   audioVersion: number;
+  library: LibraryEpisode[];
   canUndo: boolean;
   canRedo: boolean;
 }
@@ -79,20 +98,85 @@ export function clearDraftFromStorage(): void {
   }
 }
 
+function loadLibraryFromStorage(fallbackProject: meGenProject): LibraryEpisode[] {
+  try {
+    if (typeof localStorage !== 'undefined') {
+      const raw = localStorage.getItem(LIBRARY_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as unknown;
+        if (Array.isArray(parsed)) {
+          const valid: LibraryEpisode[] = [];
+          for (const item of parsed) {
+            if (!item || typeof item !== 'object') continue;
+            const ep = item as Record<string, unknown>;
+            const validated = validateProjectJson(ep.project);
+            if (!validated.ok) continue;
+            const g = validated.project.publishMeta?.genre ?? 'horror';
+            valid.push({
+              id: typeof ep.id === 'string' && ep.id.trim() ? ep.id : validated.project.projectId,
+              title: validated.project.title,
+              genre: g,
+              updatedAt: typeof ep.updatedAt === 'number' ? ep.updatedAt : Date.now(),
+              project: validated.project,
+            });
+          }
+          if (valid.length > 0) return valid;
+        }
+      }
+    }
+  } catch {
+    // ignore corrupt storage
+  }
+  return [
+    {
+      id: fallbackProject.projectId,
+      title: fallbackProject.title,
+      genre: fallbackProject.publishMeta?.genre ?? 'horror',
+      updatedAt: Date.now(),
+      project: structuredClone(fallbackProject),
+    },
+  ];
+}
+
+function saveLibraryToStorage(library: LibraryEpisode[]): void {
+  try {
+    if (typeof localStorage === 'undefined') return;
+    localStorage.setItem(LIBRARY_STORAGE_KEY, JSON.stringify(library));
+  } catch {
+    // ignore quota / private-mode errors
+  }
+}
+
 export class StudioStore {
   private state: StudioState;
   private undoStack: meGenProject[] = [];
   private redoStack: meGenProject[] = [];
   private listeners = new Set<Listener>();
   private draftTimer: number | null = null;
+  private storageEnabled: boolean;
 
   constructor(initialProject?: meGenProject, enableStorage = true) {
+    this.storageEnabled = enableStorage;
     const project = structuredClone(
       initialProject ?? (enableStorage ? loadDraftFromStorage() : null) ?? DEFAULT_DEMO_PROJECT
     );
+    const library = enableStorage
+      ? loadLibraryFromStorage(project)
+      : [
+          {
+            id: project.projectId,
+            title: project.title,
+            genre: project.publishMeta?.genre ?? 'horror',
+            updatedAt: Date.now(),
+            project: structuredClone(project),
+          },
+        ];
     this.state = {
       project,
       mode: 'actor-lab',
+      creatorStep: 1,
+      proMode: false,
+      activeActorSlot: 0,
       leftTab: 'shots',
       leftOpen: true,
       mobileSheet: 'none',
@@ -109,9 +193,11 @@ export class StudioStore {
       bridgeStatus: 'standalone',
       bridgeUrl: 'http://127.0.0.1:4173',
       busyTts: false,
+      renderResolution: '1080p',
       renderJob: { status: 'idle', progress: '', output: null, error: null },
       envelopes: {},
       audioVersion: 0,
+      library,
       canUndo: false,
       canRedo: false,
     };
@@ -136,20 +222,41 @@ export class StudioStore {
   }
 
   private scheduleDraftSave(): void {
-    if (typeof window === 'undefined') return;
+    if (!this.storageEnabled || typeof window === 'undefined') return;
     if (this.draftTimer !== null) window.clearTimeout(this.draftTimer);
     this.draftTimer = window.setTimeout(() => {
       saveDraftToStorage(this.state.project);
+      this.upsertCurrentLibraryEntry();
       this.draftTimer = null;
     }, 300);
   }
 
   public flushDraft(): void {
+    if (!this.storageEnabled) return;
     if (typeof window !== 'undefined' && this.draftTimer !== null) {
       window.clearTimeout(this.draftTimer);
       this.draftTimer = null;
     }
     saveDraftToStorage(this.state.project);
+    this.upsertCurrentLibraryEntry();
+  }
+
+  private upsertCurrentLibraryEntry(): void {
+    const p = this.state.project;
+    const next: LibraryEpisode = {
+      id: p.projectId,
+      title: p.title,
+      genre: p.publishMeta?.genre ?? 'horror',
+      updatedAt: Date.now(),
+      project: structuredClone(p),
+    };
+    const idx = this.state.library.findIndex((e) => e.id === p.projectId);
+    if (idx >= 0) {
+      this.state.library[idx] = next;
+    } else {
+      this.state.library = [next, ...this.state.library];
+    }
+    if (this.storageEnabled) saveLibraryToStorage(this.state.library);
   }
 
   private emit(topic: string): void {
@@ -165,6 +272,24 @@ export class StudioStore {
     this.emit(topic);
   }
 
+  public setCreatorStep(step: CreatorStep): void {
+    this.state.creatorStep = step;
+    if (step === 1) this.state.leftTab = 'shots';
+    if (step === 2) this.state.leftTab = 'actor';
+    if (step === 3) this.state.leftTab = 'shots';
+    if (step === 4) this.state.leftTab = 'prompts';
+    if (step >= 3 && this.state.mode === 'actor-lab') {
+      this.state.mode = 'cutscene';
+    }
+    this.state.leftOpen = true;
+    this.emit('step');
+  }
+
+  public setProMode(enabled: boolean): void {
+    this.state.proMode = enabled;
+    this.emit('ui');
+  }
+
   public updateProject(mutator: (draft: meGenProject) => void, recordHistory = true): void {
     if (recordHistory) {
       this.undoStack.push(structuredClone(this.state.project));
@@ -173,6 +298,9 @@ export class StudioStore {
     }
     const draft = structuredClone(this.state.project);
     mutator(draft);
+    if (Array.isArray(draft.actors) && draft.actors.length > 0) {
+      draft.actor = getActorConfigFromProfile(draft.actors[0]);
+    }
     this.state.project = draft;
     if (!draft.shots.some((s) => s.id === this.state.selectedShotId) && draft.shots.length > 0) {
       this.state.selectedShotId = draft.shots[0].id;
@@ -184,6 +312,86 @@ export class StudioStore {
     this.state.dirty = true;
     this.scheduleDraftSave();
     this.emit('project');
+  }
+
+  public loadTemplate(templateId: string): meGenProject {
+    const base = createProjectFromTemplate(templateId);
+    const existingIds = new Set(this.state.library.map((e) => e.id));
+    if (existingIds.has(base.projectId)) {
+      let n = 2;
+      while (existingIds.has(`${base.projectId}-${n}`)) n++;
+      base.projectId = `${base.projectId}-${n}`;
+    }
+    this.undoStack.push(structuredClone(this.state.project));
+    if (this.undoStack.length > MAX_HISTORY) this.undoStack.shift();
+    this.redoStack = [];
+    this.state.project = base;
+    this.state.selectedShotId = base.shots[0]?.id ?? 'shot-01';
+    this.state.currentTime = 0;
+    this.state.activeActorSlot = 0;
+    this.state.envelopes = {};
+    this.state.dirty = true;
+    this.upsertCurrentLibraryEntry();
+    if (this.storageEnabled) saveDraftToStorage(base);
+    this.emit('project');
+    return base;
+  }
+
+  public openEpisode(episodeId: string): boolean {
+    const hit = this.state.library.find((e) => e.id === episodeId);
+    if (!hit) return false;
+    this.upsertCurrentLibraryEntry();
+    this.state.project = structuredClone(hit.project);
+    this.state.selectedShotId = hit.project.shots[0]?.id ?? 'shot-01';
+    this.state.currentTime = 0;
+    this.state.activeActorSlot = 0;
+    this.state.envelopes = {};
+    this.state.dirty = false;
+    this.undoStack = [];
+    this.redoStack = [];
+    if (this.storageEnabled) saveDraftToStorage(this.state.project);
+    this.emit('project');
+    return true;
+  }
+
+  public duplicateEpisode(episodeId: string): LibraryEpisode | null {
+    const hit = this.state.library.find((e) => e.id === episodeId);
+    if (!hit) return null;
+    const copyProj = structuredClone(hit.project);
+    const ids = new Set(this.state.library.map((e) => e.id));
+    let n = 2;
+    while (ids.has(`${hit.project.projectId}-copy-${n}`)) n++;
+    copyProj.projectId = `${hit.project.projectId}-copy-${n}`;
+    copyProj.title = `${hit.project.title} (สำเนา)`;
+    const ep: LibraryEpisode = {
+      id: copyProj.projectId,
+      title: copyProj.title,
+      genre: copyProj.publishMeta?.genre ?? 'horror',
+      updatedAt: Date.now(),
+      project: copyProj,
+    };
+    this.state.library = [ep, ...this.state.library];
+    if (this.storageEnabled) saveLibraryToStorage(this.state.library);
+    this.emit('library');
+    return ep;
+  }
+
+  public deleteEpisode(episodeId: string): boolean {
+    if (this.state.library.length <= 1) return false;
+    const idx = this.state.library.findIndex((e) => e.id === episodeId);
+    if (idx < 0) return false;
+    const nextLib = this.state.library.filter((e) => e.id !== episodeId);
+    this.state.library = nextLib;
+    if (this.storageEnabled) saveLibraryToStorage(nextLib);
+    if (this.state.project.projectId === episodeId) {
+      const next = nextLib[0];
+      this.state.project = structuredClone(next.project);
+      this.state.selectedShotId = next.project.shots[0]?.id ?? 'shot-01';
+      this.state.currentTime = 0;
+      this.state.dirty = false;
+    }
+    this.emit('project');
+    return true;
   }
 
   public duplicateShot(shotId: string): string | null {
@@ -242,7 +450,7 @@ export class StudioStore {
   }
 
   public resetToDemo(): void {
-    clearDraftFromStorage();
+    if (this.storageEnabled) clearDraftFromStorage();
     this.undoStack = [];
     this.redoStack = [];
     this.state.project = structuredClone(DEFAULT_DEMO_PROJECT);
@@ -250,6 +458,7 @@ export class StudioStore {
     this.state.currentTime = 0;
     this.state.dirty = false;
     this.state.envelopes = {};
+    this.upsertCurrentLibraryEntry();
     this.emit('project');
   }
 
@@ -266,7 +475,8 @@ export class StudioStore {
       this.state.selectedShotId = project.shots[0].id;
     }
     this.state.dirty = dirty;
-    if (!dirty) saveDraftToStorage(this.state.project);
+    this.upsertCurrentLibraryEntry();
+    if (!dirty && this.storageEnabled) saveDraftToStorage(this.state.project);
     this.emit('project');
   }
 
@@ -299,7 +509,8 @@ export class StudioStore {
 
   public markSaved(): void {
     this.state.dirty = false;
-    saveDraftToStorage(this.state.project);
+    this.upsertCurrentLibraryEntry();
+    if (this.storageEnabled) saveDraftToStorage(this.state.project);
     this.emit('ui');
   }
 }

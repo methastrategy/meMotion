@@ -2,13 +2,13 @@
  * Upgraded Stylized R15 Cel-Shaded Actor Rig (Three.js)
  * - RoundedBoxGeometry bevels for clean anime/stylized silhouette
  * - 3-band stepped toon shading + inverted-hull black ink outlines
- * - Expressive eyes (pupils + catchlight dots + animated blink lids)
- * - Readable Thai emergency-alert smartphone angled toward viewer in hold-phone shot
+ * - 7 expressive poses + 6 expressions + animated blink + lip-sync mouth
+ * - Optional props: none | phone (neutral 5G status bar, zero brand marks) | coffee | mic
  */
 
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import type { ActorConfig, ActorExpression, ActorPose } from '../types/project.js';
+import type { ActorConfig, ActorExpression, ActorPose, ActorPropType, HairStyle } from '../types/project.js';
 
 export interface R15ActorRig {
   root: THREE.Group;
@@ -18,9 +18,45 @@ export interface R15ActorRig {
     tSec: number;
     mouthOpen: number;
     blinkEnabled: boolean;
+    isSpeaking?: boolean;
+    hasEnvelope?: boolean;
   }) => void;
   updateConfig: (config: ActorConfig) => void;
   dispose: () => void;
+}
+
+export function computeMouthOpen(opts: {
+  expression: ActorExpression;
+  tSec: number;
+  mouthOpen: number;
+  isSpeaking?: boolean;
+  hasEnvelope?: boolean;
+}): number {
+  const { expression, tSec, mouthOpen, isSpeaking, hasEnvelope } = opts;
+  let value: number;
+  if (isSpeaking === false) {
+    // Non-speaking actor: keep mouth subdued so speech focus stays on the active speaker.
+    value = expression === 'shock' ? 0.2 : expression === 'happy' ? 0.16 : 0.08;
+  } else if (mouthOpen > 0.02) {
+    // Active audio envelope drives lip-sync; keep a slight startled opening on shock.
+    value = expression === 'shock' ? Math.max(mouthOpen, 0.2) : mouthOpen;
+  } else if (isSpeaking === true && hasEnvelope) {
+    // Brief silence between spoken syllables closes naturally without flashing full gaping fallback.
+    // Match the active shock floor (0.2) so quiet onsets never jump downwards.
+    value = expression === 'shock' ? 0.2 : 0.08;
+  } else {
+    value =
+      expression === 'shock'
+        ? 0.72
+        : expression === 'happy'
+          ? 0.54
+          : expression === 'talk'
+            ? 0.28 + 0.48 * Math.abs(Math.sin(tSec * 12))
+            : expression === 'angry'
+              ? 0.34
+              : 0.1;
+  }
+  return Math.max(0, Math.min(1, value));
 }
 
 const THAI_FONT_STACK = '"IBM Plex Sans Thai", "Leelawadee UI", "Tahoma", sans-serif';
@@ -48,7 +84,6 @@ function createClothFoldTexture(baseColor: string): THREE.CanvasTexture {
     ctx.fillStyle = baseColor;
     ctx.fillRect(0, 0, 256, 256);
 
-    // Crisp cel-shaded jacket / shirt fold shadows
     ctx.fillStyle = 'rgba(0, 0, 0, 0.24)';
     ctx.beginPath();
     ctx.moveTo(22, 48);
@@ -66,13 +101,11 @@ function createClothFoldTexture(baseColor: string): THREE.CanvasTexture {
     ctx.closePath();
     ctx.fill();
 
-    // Subtle jacket zipper / placket highlight
     ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
     ctx.fillRect(124, 0, 8, 256);
     ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
     ctx.fillRect(118, 0, 4, 256);
 
-    // Collar V shadow
     ctx.fillStyle = 'rgba(8, 10, 16, 0.45)';
     ctx.beginPath();
     ctx.moveTo(86, 0);
@@ -102,16 +135,15 @@ function createPhoneScreenTexture(lines: string[]): THREE.CanvasTexture {
     ctx.fillStyle = '#e2e8f0';
     ctx.font = `600 16px ${THAI_FONT_STACK}`;
     ctx.textAlign = 'left';
-    ctx.fillText('AIS · 5G', 18, 30);
+    ctx.fillText('5G', 18, 30);
     ctx.textAlign = 'right';
     ctx.fillText('18%', 238, 30);
 
     ctx.fillStyle = '#ffffff';
     ctx.font = `700 66px ${THAI_FONT_STACK}`;
     ctx.textAlign = 'center';
-    ctx.fillText(lines[0] || '07:14', 128, 114);
+    ctx.fillText(lines[0] || '00:42', 128, 114);
 
-    // Emergency Alert Card
     ctx.fillStyle = '#dc2626';
     ctx.fillRect(14, 152, 228, 164);
     ctx.strokeStyle = '#fca5a5';
@@ -120,19 +152,17 @@ function createPhoneScreenTexture(lines: string[]): THREE.CanvasTexture {
 
     ctx.fillStyle = '#ffffff';
     ctx.font = `700 22px ${THAI_FONT_STACK}`;
-    ctx.fillText(lines[1] || 'แจ้งเตือนฉุกเฉินสูงสุด', 128, 212);
+    ctx.fillText(lines[1] || 'แจ้งเตือนด่วน', 128, 212);
     ctx.font = `600 19px ${THAI_FONT_STACK}`;
-    ctx.fillText(lines[2] || 'ล็อกประตูทันที', 128, 258);
+    ctx.fillText(lines[2] || 'อย่าเปิดประตู', 128, 258);
 
-    // Missed calls banner
     ctx.fillStyle = 'rgba(24, 24, 32, 0.94)';
     ctx.fillRect(14, 338, 228, 82);
     ctx.fillStyle = '#fca5a5';
     ctx.font = `700 20px ${THAI_FONT_STACK}`;
-    ctx.fillText(lines[3] || 'สายไม่ได้รับ (42)', 128, 386);
+    ctx.fillText(lines[3] || 'สายไม่ได้รับ (18)', 128, 386);
 
-    // Hairline glass crack
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.52)';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(40, 466);
@@ -177,6 +207,8 @@ export function buildR15Actor(initialConfig: ActorConfig): R15ActorRig {
 
   let clothTex = createClothFoldTexture(initialConfig.palette.shirt);
   let phoneTex = createPhoneScreenTexture(initialConfig.propScreenText);
+  let activeProp: ActorPropType = initialConfig.propType ?? 'phone';
+  let activeHair: HairStyle = initialConfig.hairStyle ?? 'short';
 
   const skinMat = new THREE.MeshToonMaterial({ color: initialConfig.palette.skin, gradientMap: gradient });
   const shirtMat = new THREE.MeshToonMaterial({ map: clothTex, gradientMap: gradient });
@@ -203,7 +235,6 @@ export function buildR15Actor(initialConfig: ActorConfig): R15ActorRig {
     return mesh;
   }
 
-  // Contact shadow decal glued directly to y = 0.004
   const shadowTex = createContactShadowTexture();
   const shadowGeom = new THREE.PlaneGeometry(1.18, 0.88);
   const shadowMat = new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false });
@@ -213,24 +244,26 @@ export function buildR15Actor(initialConfig: ActorConfig): R15ActorRig {
   root.add(shadowPlane);
   disposables.push(shadowTex, shadowGeom, shadowMat);
 
-  // Articulated R15 hierarchy
   const pelvis = new THREE.Group();
   pelvis.position.y = 0.82;
   root.add(pelvis);
 
+  // Solid hip/waist connector spanning [-0.045, +0.105] so torso never floats above legs
+  const hipMesh = makeRoundedPart(0.54, 0.15, 0.29, 0.032, pantsMat);
+  hipMesh.position.y = 0.03;
+  pelvis.add(hipMesh);
+
   const torso = new THREE.Group();
-  torso.position.y = 0.06;
+  torso.position.y = 0.05;
   pelvis.add(torso);
   const torsoMesh = makeRoundedPart(0.56, 0.64, 0.30, 0.045, shirtMat);
   torsoMesh.position.y = 0.32;
   torso.add(torsoMesh);
 
-  // Neck connector
   const neckMesh = makeRoundedPart(0.14, 0.12, 0.14, 0.03, skinMat);
   neckMesh.position.y = 0.66;
   torso.add(neckMesh);
 
-  // Head + sculpted hair silhouette
   const headPivot = new THREE.Group();
   headPivot.position.y = 0.70;
   torso.add(headPivot);
@@ -238,19 +271,58 @@ export function buildR15Actor(initialConfig: ActorConfig): R15ActorRig {
   headMesh.position.y = 0.21;
   headPivot.add(headMesh);
 
-  const hairTop = makeRoundedPart(0.455, 0.15, 0.415, 0.055, hairMat);
-  hairTop.position.set(0, 0.385, -0.01);
+  const shortHairGroup = new THREE.Group();
+  const hairTop = makeRoundedPart(0.455, 0.13, 0.415, 0.055, hairMat);
+  hairTop.position.set(0, 0.395, -0.01);
   const hairBack = makeRoundedPart(0.445, 0.27, 0.14, 0.045, hairMat);
   hairBack.position.set(0, 0.24, -0.16);
-  const bangL = makeRoundedPart(0.17, 0.10, 0.08, 0.02, hairMat);
-  bangL.position.set(-0.12, 0.34, 0.175);
-  bangL.rotation.z = 0.18;
-  const bangR = makeRoundedPart(0.16, 0.09, 0.08, 0.02, hairMat);
-  bangR.position.set(0.11, 0.345, 0.175);
-  bangR.rotation.z = -0.14;
-  headPivot.add(hairTop, hairBack, bangL, bangR);
+  shortHairGroup.add(hairTop, hairBack);
 
-  // Expressive eyes (sclera + pupil + catchlight + eyelid blink)
+  const bangL = makeRoundedPart(0.165, 0.072, 0.068, 0.022, hairMat);
+  bangL.position.set(-0.115, 0.372, 0.172);
+  bangL.rotation.z = 0.12;
+  const bangR = makeRoundedPart(0.155, 0.068, 0.068, 0.022, hairMat);
+  bangR.position.set(0.11, 0.375, 0.172);
+  bangR.rotation.z = -0.10;
+  headPivot.add(shortHairGroup, bangL, bangR);
+
+  // Hair style: 'long' (flush crown + sleek cheek drapes + flowing back hair clear of torso)
+  const longHairGroup = new THREE.Group();
+  const longTop = makeRoundedPart(0.486, 0.145, 0.435, 0.06, hairMat);
+  longTop.position.set(0, 0.402, -0.016);
+  const longBackCap = makeRoundedPart(0.48, 0.29, 0.16, 0.055, hairMat);
+  longBackCap.position.set(0, 0.25, -0.168);
+  const longBack = makeRoundedPart(0.48, 0.60, 0.11, 0.048, hairMat);
+  longBack.position.set(0, -0.02, -0.242);
+  longBack.rotation.x = 0.08;
+  const longSideL = makeRoundedPart(0.064, 0.47, 0.29, 0.028, hairMat);
+  longSideL.position.set(-0.21, 0.135, -0.015);
+  const longSideR = makeRoundedPart(0.064, 0.47, 0.29, 0.028, hairMat);
+  longSideR.position.set(0.21, 0.135, -0.015);
+  const longFrontL = makeRoundedPart(0.072, 0.44, 0.086, 0.028, hairMat);
+  longFrontL.position.set(-0.203, 0.15, 0.158);
+  longFrontL.rotation.z = 0.02;
+  const longFrontR = makeRoundedPart(0.072, 0.44, 0.086, 0.028, hairMat);
+  longFrontR.position.set(0.203, 0.15, 0.158);
+  longFrontR.rotation.z = -0.02;
+  longHairGroup.add(longTop, longBackCap, longBack, longSideL, longSideR, longFrontL, longFrontR);
+  headPivot.add(longHairGroup);
+
+  // Hair style: 'bob' (flush rounded crown + inward-curving chin-length locks)
+  const bobHairGroup = new THREE.Group();
+  const bobTop = makeRoundedPart(0.48, 0.142, 0.43, 0.06, hairMat);
+  bobTop.position.set(0, 0.40, -0.015);
+  const bobBack = makeRoundedPart(0.475, 0.37, 0.16, 0.056, hairMat);
+  bobBack.position.set(0, 0.175, -0.166);
+  const bobSideL = makeRoundedPart(0.064, 0.37, 0.29, 0.028, hairMat);
+  bobSideL.position.set(-0.208, 0.178, -0.008);
+  bobSideL.rotation.z = 0.06;
+  const bobSideR = makeRoundedPart(0.064, 0.37, 0.29, 0.028, hairMat);
+  bobSideR.position.set(0.208, 0.178, -0.008);
+  bobSideR.rotation.z = -0.06;
+  bobHairGroup.add(bobTop, bobBack, bobSideL, bobSideR);
+  headPivot.add(bobHairGroup);
+
   const scleraGeom = new THREE.PlaneGeometry(0.082, 0.082);
   const scleraMat = new THREE.MeshBasicMaterial({ color: 0xf8f7f4 });
   const pupilGeom = new THREE.PlaneGeometry(0.048, 0.056);
@@ -274,13 +346,12 @@ export function buildR15Actor(initialConfig: ActorConfig): R15ActorRig {
   const eyeR = buildEye(0.095);
   headPivot.add(eyeL, eyeR);
 
-  // Brows & mouth plate
   const browGeom = new THREE.PlaneGeometry(0.105, 0.024);
   const browMat = new THREE.MeshBasicMaterial({ color: 0x111216 });
   const browL = new THREE.Mesh(browGeom, browMat);
   const browR = new THREE.Mesh(browGeom, browMat);
-  browL.position.set(-0.095, 0.295, 0.196);
-  browR.position.set(0.095, 0.295, 0.196);
+  browL.position.set(-0.095, 0.292, 0.200);
+  browR.position.set(0.095, 0.292, 0.200);
   headPivot.add(browL, browR);
 
   const mouthGeom = new THREE.PlaneGeometry(0.11, 0.048);
@@ -290,7 +361,7 @@ export function buildR15Actor(initialConfig: ActorConfig): R15ActorRig {
   headPivot.add(mouth);
   disposables.push(browGeom, browMat, mouthGeom, mouthMat);
 
-  // Arms (left + right)
+  // Arms
   const armLPivot = new THREE.Group();
   armLPivot.position.set(-0.39, 0.56, 0);
   torso.add(armLPivot);
@@ -317,7 +388,7 @@ export function buildR15Actor(initialConfig: ActorConfig): R15ActorRig {
   lowerArmR.position.y = -0.13;
   forearmRPivot.add(lowerArmR);
 
-  // Smartphone prop mounted angled cleanly so screen is legible in hold-phone shot
+  // Prop 1: Smartphone
   const phoneGroup = new THREE.Group();
   phoneGroup.position.set(-0.04, -0.28, 0.14);
   phoneGroup.rotation.set(-0.35, 0.38, -0.08);
@@ -329,6 +400,44 @@ export function buildR15Actor(initialConfig: ActorConfig): R15ActorRig {
   phoneGroup.add(screenMesh);
   disposables.push(screenGeom);
   forearmRPivot.add(phoneGroup);
+
+  // Prop 2: Takeaway Coffee Cup
+  const coffeeGroup = new THREE.Group();
+  coffeeGroup.position.set(0.0, -0.28, 0.13);
+  const cupBodyMat = new THREE.MeshToonMaterial({ color: '#f8f3ea', gradientMap: gradient });
+  const sleeveMat = new THREE.MeshToonMaterial({ color: '#b47449', gradientMap: gradient });
+  const lidMat = new THREE.MeshToonMaterial({ color: '#27272a', gradientMap: gradient });
+  const cupGeom = new THREE.CylinderGeometry(0.072, 0.052, 0.19, 12);
+  const sleeveGeom = new THREE.CylinderGeometry(0.068, 0.06, 0.08, 12);
+  const lidGeom = new THREE.CylinderGeometry(0.078, 0.078, 0.028, 12);
+  const strawGeom = new THREE.CylinderGeometry(0.008, 0.008, 0.14, 6);
+  const cupMesh = new THREE.Mesh(cupGeom, cupBodyMat);
+  const sleeveMesh = new THREE.Mesh(sleeveGeom, sleeveMat);
+  const lidMesh = new THREE.Mesh(lidGeom, lidMat);
+  lidMesh.position.y = 0.102;
+  const strawMesh = new THREE.Mesh(strawGeom, lidMat);
+  strawMesh.position.set(0.015, 0.15, 0);
+  strawMesh.rotation.z = -0.18;
+  coffeeGroup.add(cupMesh, sleeveMesh, lidMesh, strawMesh);
+  coffeeGroup.visible = false;
+  forearmRPivot.add(coffeeGroup);
+  disposables.push(cupBodyMat, sleeveMat, lidMat, cupGeom, sleeveGeom, lidGeom, strawGeom);
+
+  // Prop 3: Podcast / Narrator Microphone
+  const micGroup = new THREE.Group();
+  micGroup.position.set(0.0, -0.28, 0.15);
+  micGroup.rotation.set(-0.25, 0, 0);
+  const micHandleMat = new THREE.MeshToonMaterial({ color: '#1f2937', gradientMap: gradient });
+  const micHeadMat = new THREE.MeshToonMaterial({ color: '#9ca3af', gradientMap: gradient });
+  const micHandleGeom = new THREE.CylinderGeometry(0.025, 0.02, 0.22, 10);
+  const micHeadGeom = new THREE.SphereGeometry(0.048, 12, 10);
+  const micHandle = new THREE.Mesh(micHandleGeom, micHandleMat);
+  const micHead = new THREE.Mesh(micHeadGeom, micHeadMat);
+  micHead.position.y = 0.13;
+  micGroup.add(micHandle, micHead);
+  micGroup.visible = false;
+  forearmRPivot.add(micGroup);
+  disposables.push(micHandleMat, micHeadMat, micHandleGeom, micHeadGeom);
 
   // Legs + shoes
   const legLPivot = new THREE.Group();
@@ -368,7 +477,22 @@ export function buildR15Actor(initialConfig: ActorConfig): R15ActorRig {
       o.scale.set((w + pad) / w, (h + pad) / h, (d + pad) / d);
     }
   }
+
+  function refreshPropVisibility(): void {
+    phoneGroup.visible = activeProp === 'phone';
+    coffeeGroup.visible = activeProp === 'coffee';
+    micGroup.visible = activeProp === 'mic';
+  }
+
+  function refreshHairVisibility(): void {
+    shortHairGroup.visible = activeHair === 'short';
+    longHairGroup.visible = activeHair === 'long';
+    bobHairGroup.visible = activeHair === 'bob';
+  }
+
   refreshOutlineScale();
+  refreshPropVisibility();
+  refreshHairVisibility();
 
   function applyState(opts: {
     pose: ActorPose;
@@ -376,8 +500,10 @@ export function buildR15Actor(initialConfig: ActorConfig): R15ActorRig {
     tSec: number;
     mouthOpen: number;
     blinkEnabled: boolean;
+    isSpeaking?: boolean;
+    hasEnvelope?: boolean;
   }): void {
-    const { pose, expression, tSec, mouthOpen, blinkEnabled } = opts;
+    const { pose, expression, tSec, mouthOpen, blinkEnabled, isSpeaking, hasEnvelope } = opts;
     const breath = Math.sin(tSec * 2.1) * 0.012;
 
     pelvis.position.set(0, 0.82 + breath, 0);
@@ -393,6 +519,7 @@ export function buildR15Actor(initialConfig: ActorConfig): R15ActorRig {
     legRPivot.rotation.set(0, 0, 0);
     shinRPivot.rotation.set(0, 0, 0);
     phoneGroup.position.set(-0.04, -0.28, 0.14);
+    phoneGroup.rotation.set(-0.35, 0.38, -0.08);
 
     if (pose === 'hold-phone') {
       armRPivot.rotation.set(-0.98, -0.26, -0.22);
@@ -403,14 +530,13 @@ export function buildR15Actor(initialConfig: ActorConfig): R15ActorRig {
       headPivot.rotation.set(0.18, -0.10, 0);
       torso.rotation.set(0.04, -0.06, 0);
     } else if (pose === 'look-back') {
-      torso.rotation.set(0.04, 0.34, 0);
-      headPivot.rotation.set(0.04, 0.68 + Math.sin(tSec * 1.4) * 0.06, 0);
-      armRPivot.rotation.set(-0.68, -0.10, -0.16);
-      forearmRPivot.rotation.set(-0.58, 0, 0);
-      phoneGroup.rotation.set(-0.35, 0.38, -0.08);
+      torso.rotation.set(0.03, 0.18, 0);
+      headPivot.rotation.set(0.04, 0.36 + Math.sin(tSec * 1.4) * 0.05, 0);
+      armRPivot.rotation.set(-0.62, -0.10, -0.16);
+      forearmRPivot.rotation.set(-0.52, 0, 0);
       armLPivot.rotation.set(-0.16, 0, 0.22);
     } else if (pose === 'fear-crouch') {
-      pelvis.position.set(0, 0.65 + breath * 0.5, -0.06);
+      pelvis.position.set(0, 0.72 + breath * 0.5, -0.06);
       torso.rotation.set(0.28, 0, 0);
       headPivot.rotation.set(-0.14, Math.sin(tSec * 3.6) * 0.05, 0);
       legLPivot.rotation.set(-0.58, 0.08, 0);
@@ -421,6 +547,29 @@ export function buildR15Actor(initialConfig: ActorConfig): R15ActorRig {
       forearmLPivot.rotation.set(-0.9, 0, 0);
       armRPivot.rotation.set(-1.0, -0.32, -0.20);
       forearmRPivot.rotation.set(-0.85, 0, 0);
+    } else if (pose === 'talk-gesture') {
+      const wave = Math.sin(tSec * 4.5);
+      torso.rotation.set(0.02, wave * 0.06, 0);
+      headPivot.rotation.set(Math.sin(tSec * 2.4) * 0.05, Math.sin(tSec * 1.4) * 0.08, 0);
+      armLPivot.rotation.set(-0.62 + wave * 0.14, 0.16, 0.22);
+      forearmLPivot.rotation.set(-0.68 + wave * 0.18, 0, 0);
+      armRPivot.rotation.set(-0.78 - wave * 0.16, -0.14, -0.18);
+      forearmRPivot.rotation.set(-0.58 - wave * 0.16, 0, 0);
+    } else if (pose === 'laugh') {
+      const bob = Math.abs(Math.sin(tSec * 8.5));
+      pelvis.position.set(0, 0.82 + bob * 0.025, 0);
+      torso.rotation.set(-0.14 + bob * 0.06, 0, 0);
+      headPivot.rotation.set(-0.18 + bob * 0.09, Math.sin(tSec * 3.0) * 0.06, 0);
+      armLPivot.rotation.set(-0.55, 0.3, 0.38);
+      forearmLPivot.rotation.set(-1.1, 0, 0);
+      armRPivot.rotation.set(-0.55, -0.3, -0.38);
+      forearmRPivot.rotation.set(-1.1, 0, 0);
+    } else if (pose === 'point') {
+      torso.rotation.set(0.04, -0.18, 0);
+      headPivot.rotation.set(0.02, 0.14, 0);
+      armRPivot.rotation.set(-1.38, -0.12, -0.05);
+      forearmRPivot.rotation.set(-0.16, 0, 0);
+      armLPivot.rotation.set(-0.18, 0, 0.16);
     } else {
       torso.rotation.set(0, Math.sin(tSec * 0.85) * 0.04, 0);
       headPivot.rotation.set(Math.sin(tSec * 1.05) * 0.025, Math.sin(tSec * 0.6) * 0.06, 0);
@@ -428,22 +577,42 @@ export function buildR15Actor(initialConfig: ActorConfig): R15ActorRig {
       forearmRPivot.rotation.set(-0.32, 0, 0);
     }
 
-    const blinkPhase = tSec % 3.6;
+    const blinkPhase = (tSec + 1e-6) % 3.6;
     const isBlinking = blinkEnabled && blinkPhase > 3.46;
-    const eyeScaleY = isBlinking ? 0.1 : expression === 'shock' ? 1.24 : expression === 'tense' ? 0.72 : 1.0;
+    const eyeScaleY = isBlinking
+      ? 0.1
+      : expression === 'shock'
+        ? 1.24
+        : expression === 'tense'
+          ? 0.72
+          : expression === 'angry'
+            ? 0.62
+            : expression === 'happy'
+              ? 0.82
+              : 1.0;
     eyeL.scale.set(1, eyeScaleY, 1);
     eyeR.scale.set(1, eyeScaleY, 1);
 
     if (expression === 'shock') {
-      browL.position.y = 0.325;
-      browR.position.y = 0.325;
-      browL.rotation.z = -0.26;
-      browR.rotation.z = 0.26;
+      browL.position.y = 0.328;
+      browR.position.y = 0.328;
+      browL.rotation.z = 0.14;
+      browR.rotation.z = -0.14;
     } else if (expression === 'tense') {
       browL.position.y = 0.285;
       browR.position.y = 0.285;
       browL.rotation.z = 0.26;
       browR.rotation.z = -0.26;
+    } else if (expression === 'angry') {
+      browL.position.y = 0.278;
+      browR.position.y = 0.278;
+      browL.rotation.z = -0.34;
+      browR.rotation.z = 0.34;
+    } else if (expression === 'happy') {
+      browL.position.y = 0.312;
+      browR.position.y = 0.312;
+      browL.rotation.z = 0.14;
+      browR.rotation.z = -0.14;
     } else {
       browL.position.y = 0.295;
       browR.position.y = 0.295;
@@ -451,26 +620,19 @@ export function buildR15Actor(initialConfig: ActorConfig): R15ActorRig {
       browR.rotation.z = 0;
     }
 
-    const activeMouth = Math.max(
-      0,
-      Math.min(
-        1,
-        mouthOpen > 0.02
-          ? mouthOpen
-          : expression === 'shock'
-            ? 0.72
-            : expression === 'talk'
-              ? 0.28 + 0.48 * Math.abs(Math.sin(tSec * 12))
-              : 0.1
-      )
-    );
-    mouth.scale.set(expression === 'shock' ? 0.78 : 0.96, 0.22 + activeMouth * 1.45, 1);
+    const activeMouth = computeMouthOpen({ expression, tSec, mouthOpen, isSpeaking, hasEnvelope });
+    const mouthW = expression === 'shock' ? 0.78 : expression === 'happy' ? 1.24 : 0.96;
+    mouth.scale.set(mouthW, 0.22 + activeMouth * 1.45, 1);
   }
 
   function updateConfig(config: ActorConfig): void {
     skinMat.color.set(config.palette.skin);
     pantsMat.color.set(config.palette.pants);
     hairMat.color.set(config.palette.hair);
+    activeProp = config.propType ?? 'phone';
+    activeHair = config.hairStyle ?? 'short';
+    refreshPropVisibility();
+    refreshHairVisibility();
 
     const newCloth = createClothFoldTexture(config.palette.shirt);
     shirtMat.map = newCloth;

@@ -1,61 +1,74 @@
 <p align="center">
-  <img src="./.github/assets/banner.webp" alt="meMotion Studio Banner" width="100%" />
+  <img src="./.github/assets/banner.webp" alt="meAnima Studio Banner" width="100%" />
 </p>
 <div align="center">
   <img src="./.github/assets/icon.png" alt="meAnima Studio Icon" width="84" height="84" />
   <h1>meAnima Studio</h1>
-  <p><strong>Dual-Mode 3D Cel-Shaded Actor, Thai Voiceover &amp; Cutscene Studio</strong></p>
-  <p>สตูดิโอตัวละคร 3D สไตล์เซลเชด, คัตซีน 9:16 / 16:9 และท่อพากย์ไทยเชื่อมกับ <code>/megen</code></p>
+  <p><strong>Hybrid 3D Cel-Shaded Short-Drama &amp; Thai Voiceover Studio</strong></p>
+  <p>สตูดิโอสร้างละครสั้นและคลิปแอนิเมชัน 3D แนวตั้ง <code>9:16</code> / แนวนอน <code>16:9</code> พร้อมเสียงพากย์ไทย ซับไตเติ้ล และเพลง/SFX ไร้ลิขสิทธิ์</p>
   <p>
-    [![Status](https://img.shields.io/badge/Status-v2.0.0%20Live-10b981?style=for-the-badge)](https://meanima.vercel.app/)
-    <a href="https://meanima.vercel.app/"><img src="https://img.shields.io/badge/Standalone-meanima.vercel.app-6366f1?style=for-the-badge&logo=vercel&logoColor=white" alt="meAnima Standalone" /></a>
-    <a href="https://meapps.vercel.app/memotion/"><img src="https://img.shields.io/badge/meApps%20Portal-Open%20App-0ea5e9?style=for-the-badge&logo=vercel&logoColor=white" alt="meApps Portal" /></a>
-    <a href="https://github.com/methastrategy/meApps"><img src="https://img.shields.io/badge/Portal-methastrategy%2FmeApps-0f172a?style=for-the-badge&logo=github" alt="Portal" /></a>
+    <a href="https://meanima.vercel.app/"><img src="https://img.shields.io/badge/Live-meanima.vercel.app-e5a23e?style=for-the-badge" alt="meAnima Live" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-eab308?style=for-the-badge" alt="MIT License" /></a>
   </p>
 </div>
 
 > [!NOTE]
-> **Dual-Mode Architecture:** Runs 100% client-side in the browser at [`meanima.vercel.app`](https://meanima.vercel.app/) and [`meapps.vercel.app/memotion/`](https://meapps.vercel.app/memotion/) (interactive R15 cel-shaded demo, TikTok `9:16` Safe-Zone, `project.json` import/export, 3-step `/megen` Prompt Builder). Connect the optional local loopback bridge (`studio_server.py` on `127.0.0.1:4173`) to unlock SSE hot-reload, locked camera persistence, Thai TTS (`edge-tts` / `gemini-api` / WAV), and deterministic MP4 rendering.
+> **Dual-Mode Export:** Use directly in the browser at [`meanima.vercel.app`](https://meanima.vercel.app/) with built-in **Browser Video Recorder**, Cover PNG export, and Publish Kit. Connect the optional local **`meGen` bridge** (`127.0.0.1:4173`) to unlock multi-voice Thai `edge-tts`, `gemini-api` / custom `.wav/.mp3` upload, procedural copyright-safe SFX/BGM mixing (`-14 LUFS`), and **Full HD `1080x1920` MP4** rendering.
 
 ---
 
-## 📌 Overview
+## ✨ Key Features
 
-Procedural Three.js R15 cel-shaded Actor Studio & audio-first Cutscene workbench built on `@mecraft/studio-shell` and `@mecraft/ui-tokens`, packaged for both Web and Tauri v2 desktop.
-
-สตูดิโอ 3-Pane สำหรับกำกับตัวละคร R15 Cel-Shaded, ซับไตเติ้ลไทยในกรอบ Safe-Zone และส่งต่อให้ `/megen` เรนเดอร์ MP4 แบบเฟรมต่อเฟรม
-
-### ✨ Capabilities
-
-| English | ภาษาไทย |
-| :--- | :--- |
-| R15 Cel-Shaded Actor Rig (Toon + Ink Outlines + Contact Shadow) | ตัวละคร 3D R15 เซลเชด ขอบหมึกดำ พร้อมเงาใต้เท้า |
-| Multi-Shot Cutscene Stage (`9:16` TikTok Safe-Zone & `16:9`) | ฉากคัตซีนหลายช็อต พร้อมกรอบ Safe-Zone `9:16` / `16:9` |
-| Shared `project.json` SSOT & `cameraLockedByUser` Persistence | บันทึกมุมกล้องลง `project.json` ไม่ถูก AI เขียนทับ |
-| Audio-First Thai TTS & `24fps` Lip-Sync Envelopes (via `meGen` Bridge) | พากย์ไทย (`edge-tts` / `gemini-api` / WAV) ซิงก์ปากอัตโนมัติ |
-| 3-Step `/megen` Prompt Builder & Clean Frame Clipboard Copy | ตัวสร้างพรอมต์ 3 ขั้นและแคปเฟรมส่ง AI ตรวจทันที |
-
-- **Supported Formats:** `project.json` · `MP4` (via local `render_engine.py`) · `PNG` keyframe snapshots
-- **Privacy Standard:** 100% In-Device RAM Execution — optional loopback-only `127.0.0.1:4173` bridge.
-- **Source repository:** [meMotion](https://github.com/methastrategy/meMotion) (branded as **meAnima Studio**).
+- **4-Step Guided Thai Creator Flow:** `1. เรื่อง & บท` → `2. ตัวละคร & ฉาก` → `3. กล้อง เสียง & ซับ` → `4. ส่งออก & โพสต์` (with optional `ขั้นสูง (Pro)` toggle)
+- **Hybrid 3D + AI Cutaways:** 1–2 stylized R15 actors (`short` / `long` / `bob` hair, props: `phone` / `coffee` / `mic`), 4 procedural 3D sets (`bangkok-night-condo`, `bright-cafe`, `night-street`, `storyteller-studio`), plus per-shot AI cutaway images (`fullscreen` or aspect-preserving `backdrop`)
+- **3 Ready-Made Thai Templates:** Horror/Twist (`สยองขวัญ/หักมุม`), Comedy (`ตลก/เสียดสี 2 คน`), and Storytelling (`เล่าเรื่อง/ความรู้`) + Episode Library (`localStorage`)
+- **Copyright-Safe Audio Pipeline:** Multi-voice Thai TTS (`th-TH-NiwatNeural`, `th-TH-PremwadeeNeural` with transparent outage fallback notice, `gemini-api`, or custom `.wav`/`.mp3` upload) + procedural `numpy`/`scipy` BGM & SFX (`horror-drone`, `comedy-upbeat`, `mystery-lofi`, `door-knock`, `phone-buzz`, `sting-hit`, `heartbeat`, `whoosh`, `comedy-boing`)
+- **Publish Kit:** Pre-publish retention checklist, `1080x1920` Cover PNG, 3 title ideas, and ready-to-copy Thai caption + hashtags
+- **AI / MCP Ready:** Connect any MCP client (Claude Desktop, Cursor, Codex) to `meAnima` via `megen_mcp.py` in [`methastrategy/uas`](https://github.com/methastrategy/uas)
 
 ---
 
-## 🛠️ Build & Development
+## 🚀 Quick Start
 
-This repository includes the shared workspace packages. Install dependencies from the repository root:
+### 1. Browser Only (Zero Setup)
+Open **[https://meanima.vercel.app/](https://meanima.vercel.app/)** — pick a template, edit dialogue/characters/camera, and export via Browser Video Recorder + Cover PNG.
 
+### 2. Full HD `1080x1920` Local Studio (Recommended for Creators)
+First-time dependency setup (Windows PowerShell — installs `edge-tts`, `playwright`, `imageio-ffmpeg`, `numpy`, `scipy`, and Chromium):
+```powershell
+powershell -ExecutionPolicy Bypass -File "..\meAi\uas\skills\megen\scripts\setup_megen.ps1"
+```
+
+Run `meAnima Studio` + local `meGen` bridge in one command:
 ```bash
 git clone https://github.com/methastrategy/meMotion.git
 cd meMotion
 npm install
+npm run studio:live
+```
+Open `http://localhost:5187/` (or serve the built `dist/` directly via `studio_server.py --static-dir dist` for packaged desktop rendering without Vite).
 
-# Run Web Dev Server
-npm run dev
+### 3. Connect an AI Agent via MCP (`megen_mcp.py`)
+```json
+{
+  "mcpServers": {
+    "megen": {
+      "command": "python",
+      "args": ["<path-to-uas>/skills/megen/scripts/megen_mcp.py"],
+      "env": { "MEGEN_BRIDGE_URL": "http://127.0.0.1:4173" }
+    }
+  }
+}
+```
 
-# Typecheck
+---
+
+## 🛠️ Verification & Development
+
+```bash
 npm run typecheck
+npx vitest run src/ packages/studio-shell/tests/studio-shell.test.ts
+npm run build
 ```
 
 ---

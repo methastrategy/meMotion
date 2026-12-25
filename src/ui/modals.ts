@@ -106,16 +106,16 @@ export function openQuickStartModal(
   body.style.gap = '12px';
   body.innerHTML = `
     <div style="font-size:12px;color:var(--ink-secondary);line-height:1.55">
-      <strong>meAnima Studio</strong> auto-saves drafts locally in your browser. Connect the local <code>/megen</code> bridge (<code>127.0.0.1:4173</code>) when you want Thai TTS voiceover, live preview audio, SSE hot-reload, and deterministic 3D MP4 export.
+      <strong>meAnima Studio</strong> บันทึกฉบับร่างในเครื่องให้อัตโนมัติ พร้อมใช้งานได้ทันที 4 ขั้นตอน: เรื่อง &amp; บท → ตัวละคร &amp; ฉาก → กล้อง &amp; เสียง → ส่งออก &amp; โพสต์
     </div>
     <div style="font-family:var(--font-mono);font-size:11px;color:var(--ink-secondary);line-height:1.8">
-      <div><strong>Space</strong> — Play / Pause timeline</div>
-      <div><strong>← / →</strong> — Step backward / forward 0.25s</div>
-      <div><strong>1 / 2</strong> — Switch Actor Lab / Cutscene mode</div>
-      <div><strong>G</strong> — Toggle thin Safe-Zone guides</div>
-      <div><strong>S</strong> — Lock &amp; save camera to active shot</div>
-      <div><strong>Ctrl+Z / Ctrl+Shift+Z</strong> — Undo / Redo project edits</div>
-      <div><strong>Ctrl+S</strong> — Save to bridge or export project.json</div>
+      <div><strong>1–4</strong> — สลับขั้นตอนการทำงาน</div>
+      <div><strong>Space</strong> — เล่น / หยุดไทม์ไลน์</div>
+      <div><strong>← / →</strong> — ขยับเวลาทีละ 0.25 วินาที</div>
+      <div><strong>G</strong> — เปิด/ปิดกรอบกันปุ่ม TikTok บัง</div>
+      <div><strong>S</strong> — บันทึกมุมกล้องที่หมุนอยู่ใส่ช็อต</div>
+      <div><strong>Ctrl+Z / Ctrl+Shift+Z</strong> — ย้อนกลับ / ทำซ้ำ</div>
+      <div><strong>Ctrl+S</strong> — บันทึกโปรเจกต์</div>
     </div>
   `;
   const row = document.createElement('div');
